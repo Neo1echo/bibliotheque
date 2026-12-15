@@ -1,0 +1,10 @@
+/* Couleurs contrastées (accessibilité : ratio > 4.5:1 sur blanc) */
+:root { --biblio: #1e3a8a; }
+.bg-biblio { background-color: var(--biblio) !important; }
+.text-biblio { color: var(--biblio) !important; }
+.btn-primary { --bs-btn-bg: #1e40af; --bs-btn-border-color: #1e40af; --bs-btn-hover-bg: #1e3a8a; --bs-btn-hover-border-color: #1e3a8a; }
+a { color: #1d4ed8; }
+.indicateur:hover { transform: translateY(-2px); transition: transform .15s; }
+:focus-visible { outline: 3px solid #f59e0b !important; outline-offset: 2px; }
+.table td, .table th { vertical-align: middle; }
+@media (max-width: 576px) { h1.h3 { font-size: 1.35rem; } }
