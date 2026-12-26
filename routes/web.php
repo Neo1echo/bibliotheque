@@ -73,12 +73,22 @@ Route::prefix('gestion')->name('gestion.')
 
         // Réservations (F-RES-02)
         Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
+        Route::get('reservations/create', [ReservationController::class, 'create'])->name('reservations.create');
+        Route::post('reservations', [ReservationController::class, 'store'])->name('reservations.store');
+        Route::get('reservations/{reservation}/edit', [ReservationController::class, 'edit'])->name('reservations.edit');
+        Route::put('reservations/{reservation}', [ReservationController::class, 'update'])->name('reservations.update');
+        Route::delete('reservations/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
         Route::post('reservations/{reservation}/retrait', [ReservationController::class, 'confirmerRetrait'])->name('reservations.retrait');
         Route::post('reservations/{reservation}/annuler', [ReservationController::class, 'annuler'])->name('reservations.annuler');
         Route::post('reservations/{reservation}/deplacer', [ReservationController::class, 'deplacer'])->name('reservations.deplacer');
 
         // Sanctions (F-SAN-05)
         Route::get('sanctions', [SanctionController::class, 'index'])->name('sanctions.index');
+        Route::get('sanctions/create', [SanctionController::class, 'create'])->name('sanctions.create');
+        Route::post('sanctions', [SanctionController::class, 'store'])->name('sanctions.store');
+        Route::get('sanctions/{sanction}/edit', [SanctionController::class, 'edit'])->name('sanctions.edit');
+        Route::put('sanctions/{sanction}', [SanctionController::class, 'update'])->name('sanctions.update');
+        Route::delete('sanctions/{sanction}', [SanctionController::class, 'destroy'])->name('sanctions.destroy');
         Route::post('sanctions/{sanction}/lever', [SanctionController::class, 'lever'])->name('sanctions.lever');
     });
 
