@@ -3,6 +3,9 @@
 use App\Http\Controllers\AdherentController;
 use App\Http\Controllers\AuteurController;
 use App\Http\Controllers\CategorieController;
+use App\Http\Controllers\EmpruntController;
+use App\Http\Controllers\ExemplaireController;
+use App\Http\Controllers\JournalController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -38,5 +41,22 @@ Route::delete('/adherents/{id}', [AdherentController::class, 'destroy']);
 // ---------- Oussama : Livre, Notification, Parametre ----------
 
 // ---------- El Bouhali : Exemplaire, Emprunt, JournalActivite ----------
+
+// Exemplaire
+Route::get('/exemplaires', [ExemplaireController::class, 'index']);
+Route::get('/exemplaires/create', [ExemplaireController::class, 'create']);
+Route::post('/exemplaires', [ExemplaireController::class, 'store']);
+Route::get('/exemplaires/{id}/edit', [ExemplaireController::class, 'edit']);
+Route::put('/exemplaires/{id}', [ExemplaireController::class, 'update']);
+Route::delete('/exemplaires/{id}', [ExemplaireController::class, 'destroy']);
+
+// Emprunt
+Route::get('/emprunts', [EmpruntController::class, 'index']);
+Route::post('/emprunts', [EmpruntController::class, 'store']);
+Route::post('/emprunts/{id}/retourner', [EmpruntController::class, 'retourner']);
+
+// JournalActivite
+Route::get('/journal', [JournalController::class, 'index']);
+Route::post('/journal', [JournalController::class, 'store']);
 
 // ---------- Ben Moussa : User, Sanction, Reservation ----------
