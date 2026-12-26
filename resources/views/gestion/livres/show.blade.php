@@ -50,7 +50,7 @@
                 </tbody>
             </table>
             </div>
-            <form method="POST" action="{{ route('gestion.exemplaires.store', $livre) }}" class="row g-2 align-items-end border-top pt-3" novalidate data-valider>
+            <form method="POST" action="{{ route('gestion.livres.exemplaires.store', $livre) }}" class="row g-2 align-items-end border-top pt-3" novalidate data-valider>
                 @csrf
                 <div class="col-sm-6">
                     <label for="code_barre" class="form-label small">Nouveau code à barres</label>

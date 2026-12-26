@@ -4,6 +4,7 @@ use App\Http\Controllers\AdherentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\EmpruntController;
+use App\Http\Controllers\ExemplaireController;
 use App\Http\Controllers\EspaceAdherentController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\NotificationController;
@@ -49,7 +50,11 @@ Route::prefix('gestion')->name('gestion.')
         // Catalogue (F-CAT)
         Route::get('livres/recherche', [CatalogueController::class, 'rechercheJson'])->name('livres.recherche');
         Route::resource('livres', CatalogueController::class);
-        Route::post('livres/{livre}/exemplaires', [CatalogueController::class, 'ajouterExemplaire'])->name('exemplaires.store');
+        Route::get('exemplaires', [ExemplaireController::class, 'index'])->name('exemplaires.index');
+        Route::get('exemplaires/create', [ExemplaireController::class, 'create'])->name('exemplaires.create');
+        Route::get('exemplaires/{exemplaire}/edit', [ExemplaireController::class, 'edit'])->name('exemplaires.edit');
+        Route::post('exemplaires', [ExemplaireController::class, 'store'])->name('exemplaires.store');
+        Route::post('livres/{livre}/exemplaires', [CatalogueController::class, 'ajouterExemplaire'])->name('livres.exemplaires.store');
         Route::put('exemplaires/{exemplaire}', [CatalogueController::class, 'modifierExemplaire'])->name('exemplaires.update');
         Route::delete('exemplaires/{exemplaire}', [CatalogueController::class, 'supprimerExemplaire'])->name('exemplaires.destroy');
         Route::get('auteurs', [CatalogueController::class, 'auteurs'])->name('auteurs.index');
@@ -70,6 +75,8 @@ Route::prefix('gestion')->name('gestion.')
         Route::get('restitutions', [EmpruntController::class, 'restitutions'])->name('restitutions.index');
         Route::post('prets/{emprunt}/restituer', [EmpruntController::class, 'restituer'])->name('prets.restituer');
         Route::post('prets/{emprunt}/perte', [EmpruntController::class, 'declarerPerte'])->name('prets.perte');
+        Route::patch('prets/{emprunt}/retourner', [EmpruntController::class, 'retourner'])->name('prets.retourner');
+        Route::post('journal', [JournalController::class, 'store'])->name('journal.store');
 
         // Réservations (F-RES-02)
         Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');

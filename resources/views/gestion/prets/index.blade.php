@@ -28,6 +28,7 @@
             <td class="text-end text-nowrap">
                 @if ($e->statut === 'en_cours')
                     <form method="POST" action="{{ route('gestion.prets.prolonger', $e) }}" class="d-inline">@csrf<button class="btn btn-sm btn-outline-primary">Prolonger</button></form>
+                    <form method="POST" action="{{ route('gestion.prets.retourner', $e) }}" class="d-inline" onsubmit="return confirm('Confirmer le retour de cet exemplaire ?')">@csrf @method('PATCH')<button class="btn btn-sm btn-success">Retourner</button></form>
                     <a class="btn btn-sm btn-outline-success" href="{{ route('gestion.restitutions.index', ['q' => $e->exemplaire->code_barre]) }}">Restituer</a>
                 @endif
                 <a class="btn btn-sm btn-outline-secondary" href="{{ route('gestion.prets.show', $e) }}">Détail</a>

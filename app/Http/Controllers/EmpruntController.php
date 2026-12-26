@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\RegleMetierException;
 use App\Http\Requests\PresenceRequest;
-use App\Http\Requests\PretRequest;
 use App\Models\Adherent;
 use App\Models\Emprunt;
 use App\Models\Exemplaire;
+use App\Models\JournalActivite;
 use App\Models\Sanction;
 use App\Services\EmpruntService;
 use Illuminate\Http\RedirectResponse;
@@ -64,19 +64,50 @@ class EmpruntController extends Controller
         return view('gestion.prets.create', ['adherent' => $adherent, 'eligibilite' => $eligibilite]);
     }
 
-    /** Séquence 1 : prêt au guichet (et prêt d'un exemplaire mis de côté pour cet adhérent). */
-    public function store(PretRequest $request): RedirectResponse
+    /** Séquence 1 : prêt au guichet. */
+    public function store(Request $request): RedirectResponse
     {
-        $adherent = Adherent::where('numero_adherent', $request->validated('numero_adherent'))->firstOrFail();
-        $exemplaire = Exemplaire::where('code_barre', $request->validated('code_barre'))->firstOrFail();
-        try {
-            $e = $this->service->emprunter($adherent, $exemplaire, Auth::guard('personnel')->user(), $request->boolean('adherent_present'));
-        } catch (RegleMetierException $ex) {
-            return back()->withInput()->with('erreur', $ex->getMessage());
+        $request->validate([
+            'numero_adherent' => 'required|string|max:30',
+            'code_barre' => 'required|string|max:50',
+        ]);
+
+        $adherent = Adherent::where('numero_adherent', $request->input('numero_adherent'))->firstOrFail();
+        $exemplaire = Exemplaire::where('code_barre', $request->input('code_barre'))->firstOrFail();
+
+        if ($exemplaire->statut === Exemplaire::EMPRUNTE) {
+            return back()->withInput()->with('erreur', 'Cet exemplaire est déjà emprunté.');
         }
 
-        return redirect()->route('gestion.prets.create', ['numero_adherent' => $adherent->numero_adherent])
-            ->with('succes', "Prêt enregistré : « {$exemplaire->livre->titre} », retour prévu le {$e->date_retour_prevue->format('d/m/Y')}.");
+        $duree = $exemplaire->livre?->categorie?->dureeDePret() ?: 7;
+
+        $emprunt = new Emprunt();
+        $emprunt->adherent_id = $adherent->id;
+        $emprunt->exemplaire_id = $exemplaire->id;
+        $emprunt->type = 'guichet';
+        $emprunt->date_emprunt = now();
+        $emprunt->date_retour_prevue = now()->addDays($duree);
+        $emprunt->pret_par = Auth::guard('personnel')->user()->id;
+        $emprunt->save();
+
+        $exemplaire->statut = Exemplaire::EMPRUNTE;
+        $exemplaire->save();
+
+        try {
+            JournalActivite::create([
+                'user_id' => Auth::guard('personnel')->user()->id,
+                'adherent_id' => $adherent->id,
+                'action' => 'pret',
+                'table_cible' => 'emprunts',
+                'cible_id' => $emprunt->id,
+                'details' => "Prêt de « {$exemplaire->livre->titre} » ({$exemplaire->code_barre}) pour {$adherent->nomComplet()}, retour prévu le {$emprunt->date_retour_prevue->format('d/m/Y')}.",
+                'adresse_ip' => $request->ip(),
+            ]);
+        } catch (\Exception $e) {
+            // journal en écriture seule : l'échec ne bloque pas le prêt
+        }
+
+        return back()->with('succes', "Prêt enregistré : « {$exemplaire->livre->titre} », retour prévu le {$emprunt->date_retour_prevue->format('d/m/Y')}.");
     }
 
     public function show(Emprunt $emprunt): View
@@ -144,5 +175,37 @@ class EmpruntController extends Controller
         }
 
         return back()->with('avertissement', 'Perte enregistrée. Exclusion jusqu’au '.$sanction->date_fin->format('d/m/Y').'.');
+    }
+
+    /** Retour simple : date de retour effective + exemplaire repassé en disponible. */
+    public function retourner(Request $request, Emprunt $emprunt): RedirectResponse
+    {
+        if ($emprunt->statut !== Emprunt::EN_COURS) {
+            return back()->with('erreur', 'Cet emprunt est déjà rendu.');
+        }
+
+        $emprunt->date_retour_effective = now();
+        $emprunt->statut = Emprunt::RENDU;
+        $emprunt->retour_par = Auth::guard('personnel')->user()->id;
+        $emprunt->save();
+
+        $emprunt->exemplaire->statut = Exemplaire::DISPONIBLE;
+        $emprunt->exemplaire->save();
+
+        try {
+            JournalActivite::create([
+                'user_id' => Auth::guard('personnel')->user()->id,
+                'adherent_id' => $emprunt->adherent_id,
+                'action' => 'retour',
+                'table_cible' => 'emprunts',
+                'cible_id' => $emprunt->id,
+                'details' => "Retour de « {$emprunt->exemplaire->livre->titre} » ({$emprunt->exemplaire->code_barre}).",
+                'adresse_ip' => $request->ip(),
+            ]);
+        } catch (\Exception $e) {
+            // journal en écriture seule : l'échec ne bloque pas le retour
+        }
+
+        return back()->with('succes', 'Retour enregistré.');
     }
 }
