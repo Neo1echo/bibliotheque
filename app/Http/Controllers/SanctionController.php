@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\RegleMetierException;
 use App\Http\Requests\LeveeSanctionRequest;
+use App\Models\Adherent;
 use App\Models\Sanction;
 use App\Services\SanctionService;
 use Illuminate\Http\RedirectResponse;
@@ -39,5 +40,64 @@ class SanctionController extends Controller
         }
 
         return back()->with('succes', 'Sanction levée.');
+    }
+
+    // ---------- AJOUT ----------
+
+    public function create(): View
+    {
+        $adherents = Adherent::orderBy('nom')->orderBy('prenom')->get();
+        return view('gestion.sanctions.form', compact('adherents'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'adherent_id' => 'required|exists:adherents,id',
+            'type' => 'required|in:avertissement,exclusion',
+            'motif' => 'required|max:255',
+            'date_fin' => 'required|date|after_or_equal:today',
+        ]);
+
+        $sanction = new Sanction();
+        $sanction->adherent_id = $request->adherent_id;
+        $sanction->type = $request->type;
+        $sanction->motif = $request->motif;
+        $sanction->date_fin = $request->date_fin;
+        $sanction->date_debut = today();
+        $sanction->levee = false;
+        $sanction->save();
+
+        return redirect()->route('gestion.sanctions.index')->with('succes', 'Sanction ajoutée.');
+    }
+
+    public function edit(Sanction $sanction): View
+    {
+        $adherents = Adherent::orderBy('nom')->orderBy('prenom')->get();
+        return view('gestion.sanctions.form', compact('sanction', 'adherents'));
+    }
+
+    public function update(Request $request, Sanction $sanction): RedirectResponse
+    {
+        $request->validate([
+            'adherent_id' => 'required|exists:adherents,id',
+            'type' => 'required|in:avertissement,exclusion',
+            'motif' => 'required|max:255',
+            'date_fin' => 'required|date|after_or_equal:today',
+        ]);
+
+        $sanction->adherent_id = $request->adherent_id;
+        $sanction->type = $request->type;
+        $sanction->motif = $request->motif;
+        $sanction->date_fin = $request->date_fin;
+        $sanction->save();
+
+        return redirect()->route('gestion.sanctions.index')->with('succes', 'Sanction modifiée.');
+    }
+
+    public function destroy(Sanction $sanction): RedirectResponse
+    {
+        $sanction->delete();
+        return redirect()->route('gestion.sanctions.index')->with('succes', 'Sanction supprimée.');
     }
 }

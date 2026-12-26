@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\RegleMetierException;
 use App\Http\Requests\PresenceRequest;
+use App\Models\Adherent;
 use App\Models\Livre;
 use App\Models\Reservation;
 use App\Services\EmpruntService;
@@ -66,5 +67,62 @@ class ReservationController extends Controller
         }
 
         return back();
+    }
+
+    // ---------- AJOUT ----------
+
+    public function create(): View
+    {
+        $adherents = Adherent::orderBy('nom')->orderBy('prenom')->get();
+        $livres = Livre::orderBy('titre')->get();
+        return view('gestion.reservations.form', compact('adherents', 'livres'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'adherent_id' => 'required|exists:adherents,id',
+            'livre_id' => 'required|exists:livres,id',
+            'date_reservation' => 'required|date',
+        ]);
+
+        $reservation = new Reservation();
+        $reservation->adherent_id = $request->adherent_id;
+        $reservation->livre_id = $request->livre_id;
+        $reservation->date_reservation = $request->date_reservation;
+        $reservation->statut = Reservation::EN_ATTENTE;
+        $reservation->rang = Reservation::where('livre_id', $request->livre_id)->max('rang') + 1;
+        $reservation->save();
+
+        return redirect()->route('gestion.reservations.index')->with('succes', 'Réservation ajoutée.');
+    }
+
+    public function edit(Reservation $reservation): View
+    {
+        $adherents = Adherent::orderBy('nom')->orderBy('prenom')->get();
+        $livres = Livre::orderBy('titre')->get();
+        return view('gestion.reservations.form', compact('reservation', 'adherents', 'livres'));
+    }
+
+    public function update(Request $request, Reservation $reservation): RedirectResponse
+    {
+        $request->validate([
+            'adherent_id' => 'required|exists:adherents,id',
+            'livre_id' => 'required|exists:livres,id',
+            'date_reservation' => 'required|date',
+        ]);
+
+        $reservation->adherent_id = $request->adherent_id;
+        $reservation->livre_id = $request->livre_id;
+        $reservation->date_reservation = $request->date_reservation;
+        $reservation->save();
+
+        return redirect()->route('gestion.reservations.index')->with('succes', 'Réservation modifiée.');
+    }
+
+    public function destroy(Reservation $reservation): RedirectResponse
+    {
+        $reservation->delete();
+        return redirect()->route('gestion.reservations.index')->with('succes', 'Réservation supprimée.');
     }
 }

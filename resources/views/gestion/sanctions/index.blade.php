@@ -2,6 +2,7 @@
 @section('titre', 'Sanctions')
 @section('contenu')
 <h1 class="h3 mb-3">Sanctions</h1>
+<a href="{{ route('gestion.sanctions.create') }}" class="btn btn-primary mb-3">Ajouter une sanction</a>
 <ul class="nav nav-tabs mb-3">
     <li class="nav-item"><a class="nav-link {{ $vue === 'actives' ? 'active' : '' }}" href="{{ route('gestion.sanctions.index') }}">Actives</a></li>
     <li class="nav-item"><a class="nav-link {{ $vue === 'toutes' ? 'active' : '' }}" href="{{ route('gestion.sanctions.index', ['vue' => 'toutes']) }}">Toutes</a></li>

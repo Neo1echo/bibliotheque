@@ -2,6 +2,7 @@
 @section('titre', 'Réservations')
 @section('contenu')
 <h1 class="h3 mb-3">Files de réservations</h1>
+<a href="{{ route('gestion.reservations.create') }}" class="btn btn-primary mb-3">Ajouter une réservation</a>
 @forelse ($livres as $livre)
 <div class="card shadow-sm mb-3"><div class="card-body">
     <h2 class="h6"><a href="{{ route('gestion.livres.show', $livre) }}">{{ $livre->titre }}</a> <span class="text-muted small">cote {{ $livre->cote }}</span></h2>
