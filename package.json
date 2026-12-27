@@ -2,11 +2,17 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "copier-assets": "node scripts/copier-assets.mjs"
+        "copier-assets": "node scripts/copier-assets.mjs",
+        "dev": "vite",
+        "build": "vite build"
     },
     "devDependencies": {
+        "@vitejs/plugin-react": "^6.4.0",
         "bootstrap": "^5.3.3",
         "bootstrap-icons": "^1.11.3",
-        "chart.js": "^4.4.4"
+        "chart.js": "^4.4.4",
+        "laravel-vite-plugin": "^3.2.2",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1"
     }
 }

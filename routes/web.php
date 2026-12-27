@@ -12,6 +12,8 @@ use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SanctionController;
 use App\Http\Controllers\StatistiqueController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -129,3 +131,134 @@ Route::prefix('espace')->name('espace.')
         Route::post('notifications/{notification}/lue', [NotificationController::class, 'marquerLue'])->name('notifications.lue');
         Route::post('notifications/tout-lu', [NotificationController::class, 'toutMarquerLu'])->name('notifications.tout');
     });
+
+// Routes React publiques (login)
+Route::get('/login', function () {
+    return view('react-login');
+})->name('login.react');
+
+// Routes React protégées par authentification
+Route::middleware(['auth:personnel,adherent'])->group(function () {
+    Route::get('/', function () {
+        return view('react-dashboard');
+    })->name('dashboard.react');
+
+    Route::get('/react-livres', function () {
+        return view('react-livres');
+    });
+
+    Route::get('/react-sanctions', function () {
+        return view('react-sanctions');
+    });
+
+    Route::get('/react-reservations', function () {
+        return view('react-reservations');
+    });
+});
+
+// Routes API pour React (préfixe /api, middleware web pour les sessions)
+Route::prefix('api')->middleware(['web'])->group(function () {
+    // Authentification
+    Route::post('/login', function (Request $request) {
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        $credentials = $request->only('email', 'password');
+
+        if (Auth::guard('personnel')->attempt($credentials)) {
+            $request->session()->regenerate();
+            return response()->json([
+                'user' => Auth::guard('personnel')->user(),
+                'guard' => 'personnel',
+                'redirect' => '/',
+            ]);
+        }
+
+        if (Auth::guard('adherent')->attempt($credentials)) {
+            $request->session()->regenerate();
+            return response()->json([
+                'user' => Auth::guard('adherent')->user(),
+                'guard' => 'adherent',
+                'redirect' => '/',
+            ]);
+        }
+
+        return response()->json(['message' => 'Identifiants incorrects.'], 401);
+    });
+
+    Route::post('/logout', function (Request $request) {
+        Auth::guard('personnel')->logout();
+        Auth::guard('adherent')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return response()->json(['message' => 'Déconnecté.']);
+    });
+
+    // Livres
+    Route::get('/livres', function () {
+        return response()->json(App\Models\Livre::with('categorie')->get());
+    });
+
+    Route::post('/livres', function (Request $request) {
+        $livre = App\Models\Livre::create($request->all());
+        return response()->json($livre, 201);
+    });
+
+    Route::delete('/livres/{id}', function ($id) {
+        $livre = App\Models\Livre::find($id);
+        if ($livre) {
+            $livre->delete();
+            return response()->json(['message' => 'Supprimé.']);
+        }
+        return response()->json(['message' => 'Non trouvé.'], 404);
+    });
+
+    // Sanctions
+    Route::get('/sanctions', function () {
+        return response()->json(App\Models\Sanction::with('adherent')->get());
+    });
+
+    Route::post('/sanctions', function (Request $request) {
+        $sanction = App\Models\Sanction::create($request->all());
+        return response()->json($sanction, 201);
+    });
+
+    Route::delete('/sanctions/{id}', function ($id) {
+        $sanction = App\Models\Sanction::find($id);
+        if ($sanction) {
+            $sanction->delete();
+            return response()->json(['message' => 'Supprimé.']);
+        }
+        return response()->json(['message' => 'Non trouvé.'], 404);
+    });
+
+    // Réservations
+    Route::get('/reservations', function () {
+        return response()->json(App\Models\Reservation::with(['adherent', 'livre'])->get());
+    });
+
+    Route::post('/reservations', function (Request $request) {
+        $reservation = App\Models\Reservation::create($request->all());
+        return response()->json($reservation, 201);
+    });
+
+    Route::delete('/reservations/{id}', function ($id) {
+        $reservation = App\Models\Reservation::find($id);
+        if ($reservation) {
+            $reservation->delete();
+            return response()->json(['message' => 'Supprimé.']);
+        }
+        return response()->json(['message' => 'Non trouvé.'], 404);
+    });
+
+    // Listes pour formulaires
+    Route::get('/adherents', function () {
+        return response()->json(App\Models\Adherent::all());
+    });
+
+    Route::get('/categories', function () {
+        return response()->json(App\Models\Categorie::all());
+    });
+});
