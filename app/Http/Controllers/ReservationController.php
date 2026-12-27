@@ -69,7 +69,7 @@ class ReservationController extends Controller
         return back();
     }
 
-    // ---------- AJOUT ----------
+    // ---------- CRUD simple ----------
 
     public function create(): View
     {

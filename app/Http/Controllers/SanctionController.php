@@ -42,7 +42,7 @@ class SanctionController extends Controller
         return back()->with('succes', 'Sanction levée.');
     }
 
-    // ---------- AJOUT ----------
+    // ---------- CRUD simple ----------
 
     public function create(): View
     {

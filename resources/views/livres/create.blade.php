@@ -7,37 +7,11 @@
 <form method="POST" action="/livres">
     @csrf
 
-    <div class="mb-3">
-        <label class="form-label">Cote</label>
-        <input type="text" name="cote" class="form-control" value="{{ old('cote') }}" required>
-    </div>
+    <label class="form-label">Titre</label>
+    <input type="text" name="titre" class="form-control mb-3" required>
 
-    <div class="mb-3">
-        <label class="form-label">Titre</label>
-        <input type="text" name="titre" class="form-control" value="{{ old('titre') }}" required>
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Editeur</label>
-        <input type="text" name="editeur" class="form-control" value="{{ old('editeur') }}">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Année</label>
-        <input type="number" name="annee" class="form-control" value="{{ old('annee') }}">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Catégorie</label>
-        <select name="categorie_id" class="form-select">
-            <option value="">-- Choisir une catégorie --</option>
-            @foreach ($categories as $categorie)
-                <option value="{{ $categorie->id }}" {{ old('categorie_id') == $categorie->id ? 'selected' : '' }}>
-                    {{ $categorie->nom }}
-                </option>
-            @endforeach
-        </select>
-    </div>
+    <label class="form-label">Auteur</label>
+    <input type="text" name="auteur" class="form-control mb-3" required>
 
     <button class="btn btn-primary">Enregistrer</button>
     <a href="/livres" class="btn btn-outline-secondary">Annuler</a>
