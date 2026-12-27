@@ -9,6 +9,7 @@
 <body>
     <nav class="bg-primary p-3">
         <a class="text-white fs-4 text-decoration-none" href="/">Bibliothèque</a>
+        @auth
         <div class="d-flex flex-wrap gap-3 mt-2">
             <a class="text-white" href="/auteurs">Auteurs</a>
             <a class="text-white" href="/categories">Catégories</a>
@@ -22,6 +23,11 @@
             <a class="text-white" href="/parametres">Paramètres</a>
             <a class="text-white" href="/journal">Journal</a>
         </div>
+        <form class="mt-2" method="POST" action="/logout">
+            @csrf
+            <button class="btn btn-light btn-sm" type="submit">Se déconnecter</button>
+        </form>
+        @endauth
     </nav>
 
     <div class="container my-4">
