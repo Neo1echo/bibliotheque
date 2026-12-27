@@ -1,0 +1,30 @@
+@extends('layouts.app')
+
+@section('contenu')
+    <h1>Liste des auteurs</h1>
+    <a class="btn btn-primary mb-3" href="/auteurs/create">Ajouter</a>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Action</th>
+            </tr>
+            @foreach($auteurs as $auteur)
+                <tr>
+                    <td>{{ $auteur->id }}</td>
+                    <td>{{ $auteur->nom }}</td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-success btn-sm" href="/auteurs/{{ $auteur->id }}/edit">Modifier</a>
+                        <form class="d-inline" method="POST" action="/auteurs/{{ $auteur->id }}" onsubmit="return confirm('Voulez-vous vraiment supprimer ?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
+        </table>
+    </div>
+@endsection
