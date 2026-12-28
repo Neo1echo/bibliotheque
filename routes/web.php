@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\AccueilController;
 use App\Http\Controllers\AdherentController;
 use App\Http\Controllers\AuteurController;
 use App\Http\Controllers\AuthController;
@@ -19,12 +19,11 @@ Route::get('/login', [AuthController::class, 'create'])->name('login');
 Route::post('/login', [AuthController::class, 'store']);
 Route::post('/logout', [AuthController::class, 'destroy']);
 
+
 Route::middleware('auth')->group(function () {
-    Route::get('/', function () {
-        return redirect('/auteurs');
-    });
+    Route::get('/', [AccueilController::class, 'index']);
 
-
+Route::get('/livres/export', [AccueilController::class, 'exporter']);
     // Auteur
     Route::get('/auteurs', [AuteurController::class, 'index']);
     Route::get('/auteurs/create', [AuteurController::class, 'create']);
