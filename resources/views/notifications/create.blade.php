@@ -5,7 +5,7 @@
 
     <h1>Ajouter une notification</h1>
 
-    <form method="POST" action="/notifications">
+    <form class="carte" method="POST" action="/notifications">
         @csrf
 
         <label for="adherent_id">Adhérent</label>

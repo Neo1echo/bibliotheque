@@ -14,7 +14,7 @@
                 <th>Date retour</th>
                 <th>Action</th>
             </tr>
-            @foreach($emprunts as $emprunt)
+            @forelse($emprunts as $emprunt)
                 <tr>
                     <td>{{ $emprunt->id }}</td>
                     <td>{{ $emprunt->adherent->nom ?? 'N/A' }}</td>
@@ -30,7 +30,11 @@
                         @endif
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="6">Aucun emprunt pour le moment.</td>
+                </tr>
+            @endforelse
         </table>
     </div>
 @endsection

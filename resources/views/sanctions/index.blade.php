@@ -13,7 +13,7 @@
                 <th>Date de fin</th>
                 <th>Action</th>
             </tr>
-            @foreach($sanctions as $sanction)
+            @forelse($sanctions as $sanction)
                 <tr>
                     <td>{{ $sanction->id }}</td>
                     <td>{{ $sanction->adherent->nom }} {{ $sanction->adherent->prenom }}</td>
@@ -28,7 +28,11 @@
                         </form>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="5">Aucune sanction pour le moment.</td>
+                </tr>
+            @endforelse
         </table>
     </div>
 @endsection

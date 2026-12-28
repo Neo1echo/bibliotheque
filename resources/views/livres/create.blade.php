@@ -4,7 +4,7 @@
 
     <h1>Ajouter un livre</h1>
 
-    <form method="POST" action="/livres">
+    <form class="carte" method="POST" action="/livres">
         @csrf
 
         <label for="titre">Titre</label>

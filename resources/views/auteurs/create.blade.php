@@ -3,7 +3,7 @@
 @section('contenu')
     <h1>Ajouter un auteur</h1>
 
-    <form method="POST" action="/auteurs">
+    <form class="carte" method="POST" action="/auteurs">
         @csrf
 
         <label for="nom">Nom</label>

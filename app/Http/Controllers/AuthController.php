@@ -23,7 +23,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($request->only('email', 'password'))) {
             $request->session()->regenerate();
-            return redirect('/auteurs')->with('successMsg', 'Bienvenue !');
+            return redirect('/')->with('successMsg', 'Bienvenue !');;
         }
 
         return redirect('/login')->with('errorMsg', 'Email ou mot de passe incorrect.')->withInput($request->only('email'));

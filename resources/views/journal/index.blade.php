@@ -10,13 +10,17 @@
                 <th>Action</th>
                 <th>Date</th>
             </tr>
-            @foreach($journal as $ligne)
+            @forelse($journal as $ligne)
                 <tr>
                     <td>{{ $ligne->id }}</td>
                     <td>{{ $ligne->action }}</td>
                     <td>{{ $ligne->created_at }}</td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="3">Aucune activité pour le moment.</td>
+                </tr>
+            @endforelse
         </table>
     </div>
 @endsection

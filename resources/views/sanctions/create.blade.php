@@ -3,7 +3,7 @@
 @section('contenu')
     <h1>Ajouter une sanction</h1>
 
-    <form method="POST" action="/sanctions">
+    <form class="carte" method="POST" action="/sanctions">
         @csrf
 
         <label for="adherent_id">Adhérent</label>

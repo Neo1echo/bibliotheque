@@ -13,7 +13,7 @@
                 <th>Date</th>
                 <th>Action</th>
             </tr>
-            @foreach($reservations as $reservation)
+            @forelse($reservations as $reservation)
                 <tr>
                     <td>{{ $reservation->id }}</td>
                     <td>{{ $reservation->adherent->nom }} {{ $reservation->adherent->prenom }}</td>
@@ -28,7 +28,11 @@
                         </form>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="5">Aucune réservation pour le moment.</td>
+                </tr>
+            @endforelse
         </table>
     </div>
 @endsection

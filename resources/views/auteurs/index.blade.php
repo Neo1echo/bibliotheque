@@ -11,7 +11,7 @@
                 <th>Nom</th>
                 <th>Action</th>
             </tr>
-            @foreach($auteurs as $auteur)
+            @forelse($auteurs as $auteur)
                 <tr>
                     <td>{{ $auteur->id }}</td>
                     <td>{{ $auteur->nom }}</td>
@@ -24,7 +24,11 @@
                         </form>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="3">Aucun auteur pour le moment.</td>
+                </tr>
+            @endforelse
         </table>
     </div>
 @endsection

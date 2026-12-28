@@ -3,7 +3,7 @@
 @section('contenu')
     <h1>Modifier une sanction</h1>
 
-    <form method="POST" action="/sanctions/{{ $sanction->id }}">
+    <form class="carte" method="POST" action="/sanctions/{{ $sanction->id }}">
         @csrf
         @method('PUT')
 

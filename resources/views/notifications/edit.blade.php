@@ -5,7 +5,7 @@
 
     <h1>Modifier une notification</h1>
 
-    <form method="POST" action="/notifications/{{ $notification->id }}">
+    <form class="carte" method="POST" action="/notifications/{{ $notification->id }}">
         @csrf
         @method('PUT')
 

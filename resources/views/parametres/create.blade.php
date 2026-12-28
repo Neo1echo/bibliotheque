@@ -5,7 +5,7 @@
 
     <h1>Ajouter un paramètre</h1>
 
-    <form method="POST" action="/parametres">
+    <form class="carte" method="POST" action="/parametres">
         @csrf
 
         <label for="nom">Nom</label>

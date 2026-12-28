@@ -3,7 +3,7 @@
 @section('contenu')
     <h1>Ajouter un exemplaire</h1>
 
-    <form method="POST" action="/exemplaires">
+    <form class="carte" method="POST" action="/exemplaires">
         @csrf
 
         <label for="code">Code</label>

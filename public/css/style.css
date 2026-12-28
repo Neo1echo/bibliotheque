@@ -1,0 +1,64 @@
+:root {
+    --vert: #17402F;
+    --vert-fonce: #0E2B1F;
+    --vert-clair: #CFE0D7;
+    --jaune: #E3A72F;
+    --fond: #f6f3f3;
+    --texte: #14241C;
+    --bordure: #A9BBB1;
+}
+
+body {
+    background: var(--fond);
+    color: var(--texte);
+    font-family: 'Figtree', sans-serif;
+}
+
+h1, h2, .navbar-brand {
+    font-family: 'Literata', serif;
+}
+
+h1 { font-size: 2.4rem; margin-bottom: 1.5rem; }
+
+
+.menu { background: var(--vert); }
+.menu .nav-link { color: var(--vert-clair); }
+.menu .nav-link:hover, .menu .nav-link.show { color: white; }
+
+.connexion { min-height: 100vh; }
+.connexion-image { background: var(--vert); color: white; }
+.connexion-image h1 { font-size: 3.2rem; max-width: 460px; text-wrap: balance; }
+.connexion-image p { color: var(--vert-clair); font-size: 1.1rem; max-width: 400px; }
+.connexion-form { max-width: 380px; }
+
+
+.btn { border-radius: 10px; font-weight: 600; }
+
+.btn-primary { background: var(--vert); border-color: var(--vert); }
+.btn-primary:hover, .btn-primary:active { background: var(--vert-fonce) ; border-color: var(--vert-fonce) !important; }
+
+.btn-success { background: white; border-color: var(--bordure); color: var(--vert); }
+.btn-success:hover { background: var(--vert-clair); border-color: var(--vert); color: var(--vert); }
+
+.btn-danger { background: transparent; border-color: transparent; color: #A33A17; }
+.btn-danger:hover { background: #A33A17; border-color: #A33A17; color: white; }
+
+
+.form-control { border-color: var(--bordure); border-radius: 10px; padding: 0.7rem 0.9rem; }
+.form-control:focus { border-color: var(--vert); box-shadow: 0 0 0 3px var(--vert-clair); }
+label { font-weight: 600; margin-bottom: 0.4rem; }
+
+.table-responsive { background: white; border-radius: 16px; box-shadow: 0 8px 24px rgba(20, 36, 28, 0.08); }
+.table { margin: 0; }
+.table th, .table td { padding: 1rem 1.25rem; vertical-align: middle; }
+.table th { color: #4A5F55; font-size: 0.9rem; }
+
+.badge { font-size: 0.85rem; padding: 0.4rem 0.75rem; border-radius: 999px; }
+.badge-dispo { background: #D5E8DE; color: var(--vert); }
+.badge-emprunte { background: #F8E3B4; color: #5B3F06; }
+
+.carte { background: white; max-width: 560px; padding: 2rem; border-radius: 16px; box-shadow: 0 8px 24px rgba(20, 36, 28, 0.08); }
+
+
+.chiffres { background: var(--vert); color: var(--vert-clair); border-radius: 16px; }
+.chiffres strong { display: block; color: white; font-family: 'Literata', serif; font-size: 3rem; font-weight: 500; line-height: 1.1; }
