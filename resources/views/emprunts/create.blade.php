@@ -3,7 +3,7 @@
 @section('contenu')
     <h1>Ajouter un emprunt</h1>
 
-    <form method="POST" action="/emprunts">
+    <form class="carte" method="POST" action="/emprunts">
         @csrf
 
         <label for="adherent_id">Adhérent</label>

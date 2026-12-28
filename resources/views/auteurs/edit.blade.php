@@ -3,7 +3,7 @@
 @section('contenu')
     <h1>Modifier un auteur</h1>
 
-    <form method="POST" action="/auteurs/{{ $auteur->id }}">
+    <form class="carte" method="POST" action="/auteurs/{{ $auteur->id }}">
         @csrf
         @method('PUT')
 

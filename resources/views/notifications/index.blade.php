@@ -19,7 +19,7 @@
                 <th>Action</th>
             </tr>
 
-            @foreach($notifications as $notification)
+            @forelse($notifications as $notification)
                 <tr>
                     <td>{{ $notification->id }}</td>
 
@@ -53,7 +53,11 @@
 
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="4">Aucune notification pour le moment.</td>
+                </tr>
+            @endforelse
 
         </table>
     </div>

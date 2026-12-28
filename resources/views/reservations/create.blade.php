@@ -3,7 +3,7 @@
 @section('contenu')
     <h1>Ajouter une réservation</h1>
 
-    <form method="POST" action="/reservations">
+    <form class="carte" method="POST" action="/reservations">
         @csrf
 
         <label for="adherent_id">Adhérent</label>

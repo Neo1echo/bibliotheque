@@ -19,7 +19,7 @@
                 <th>Action</th>
             </tr>
 
-            @foreach($parametres as $parametre)
+            @forelse($parametres as $parametre)
                 <tr>
                     <td>{{ $parametre->id }}</td>
                     <td>{{ $parametre->nom }}</td>
@@ -48,7 +48,11 @@
 
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="4">Aucun paramètre pour le moment.</td>
+                </tr>
+            @endforelse
 
         </table>
     </div>

@@ -11,7 +11,7 @@
                 <th>Nom</th>
                 <th>Action</th>
             </tr>
-            @foreach($categories as $categorie)
+            @forelse($categories as $categorie)
                 <tr>
                     <td>{{ $categorie->id }}</td>
                     <td>{{ $categorie->nom }}</td>
@@ -24,7 +24,11 @@
                         </form>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="3">Aucune catégorie pour le moment.</td>
+                </tr>
+            @endforelse
         </table>
     </div>
 @endsection

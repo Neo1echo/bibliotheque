@@ -3,7 +3,7 @@
 @section('contenu')
     <h1>Modifier une réservation</h1>
 
-    <form method="POST" action="/reservations/{{ $reservation->id }}">
+    <form class="carte" method="POST" action="/reservations/{{ $reservation->id }}">
         @csrf
         @method('PUT')
 

@@ -13,12 +13,16 @@
                 <th>Statut</th>
                 <th>Action</th>
             </tr>
-            @foreach($exemplaires as $exemplaire)
+            @forelse($exemplaires as $exemplaire)
                 <tr>
                     <td>{{ $exemplaire->id }}</td>
                     <td>{{ $exemplaire->code }}</td>
                     <td>{{ $exemplaire->livre->titre ?? 'N/A' }}</td>
-                    <td>{{ $exemplaire->statut }}</td>
+                    <td>
+                        <span class="badge {{ $exemplaire->statut === 'disponible' ? 'badge-dispo' : 'badge-emprunte' }}">
+                            {{ $exemplaire->statut === 'disponible' ? 'Disponible' : 'Emprunté' }}
+                        </span>
+                    </td>
                     <td class="text-nowrap">
                         <a class="btn btn-success btn-sm" href="/exemplaires/{{ $exemplaire->id }}/edit">Modifier</a>
                         <form class="d-inline" method="POST" action="/exemplaires/{{ $exemplaire->id }}" onsubmit="return confirm('Voulez-vous vraiment supprimer ?')">
@@ -28,7 +32,11 @@
                         </form>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="5">Aucun exemplaire pour le moment.</td>
+                </tr>
+            @endforelse
         </table>
     </div>
 @endsection

@@ -5,7 +5,7 @@
 
     <h1>Modifier un paramètre</h1>
 
-    <form method="POST" action="/parametres/{{ $parametre->id }}">
+    <form class="carte" method="POST" action="/parametres/{{ $parametre->id }}">
         @csrf
         @method('PUT')
 

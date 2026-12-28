@@ -4,7 +4,7 @@
 
     <h1>Modifier un livre</h1>
 
-    <form method="POST" action="/livres/{{ $livre->id }}">
+    <form class="carte" method="POST" action="/livres/{{ $livre->id }}">
         @csrf
         @method('PUT')
 

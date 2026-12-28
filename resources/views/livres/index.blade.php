@@ -19,7 +19,7 @@
                 <th>Action</th>
             </tr>
 
-            @foreach($livres as $livre)
+            @forelse($livres as $livre)
                 <tr>
                     <td>{{ $livre->id }}</td>
                     <td>{{ $livre->titre }}</td>
@@ -49,7 +49,11 @@
 
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="5">Aucun livre pour le moment.</td>
+                </tr>
+            @endforelse
 
         </table>
     </div>

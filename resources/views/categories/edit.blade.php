@@ -3,7 +3,7 @@
 @section('contenu')
     <h1>Modifier une catégorie</h1>
 
-    <form method="POST" action="/categories/{{ $categorie->id }}">
+    <form class="carte" method="POST" action="/categories/{{ $categorie->id }}">
         @csrf
         @method('PUT')
 

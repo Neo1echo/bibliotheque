@@ -3,7 +3,7 @@
 @section('contenu')
     <h1>Modifier un adhérent</h1>
 
-    <form method="POST" action="/adherents/{{ $adherent->id }}">
+    <form class="carte" method="POST" action="/adherents/{{ $adherent->id }}">
         @csrf
         @method('PUT')
 

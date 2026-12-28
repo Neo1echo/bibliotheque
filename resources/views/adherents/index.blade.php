@@ -13,7 +13,7 @@
                 <th>Email</th>
                 <th>Action</th>
             </tr>
-            @foreach($adherents as $adherent)
+            @forelse($adherents as $adherent)
                 <tr>
                     <td>{{ $adherent->id }}</td>
                     <td>{{ $adherent->nom }}</td>
@@ -28,7 +28,11 @@
                         </form>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="5">Aucun adhérent pour le moment.</td>
+                </tr>
+            @endforelse
         </table>
     </div>
 @endsection
