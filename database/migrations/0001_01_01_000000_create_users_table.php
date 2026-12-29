@@ -13,10 +13,12 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('nom');
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('role')->default('bibliothecaire'); // administrateur, bibliothecaire
+            $table->boolean('actif')->default(true);
+            $table->boolean('doit_changer_mdp')->default(true);
             $table->rememberToken();
             $table->timestamps();
         });

@@ -3,24 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Models\Adherent;
+use App\Models\JournalActivite;
 use App\Models\Livre;
 use App\Models\Reservation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ReservationController extends Controller
 {
-    // Afficher la liste
+    // Afficher les réservations actives, puis les anciennes
     public function index()
     {
-        $reservations = Reservation::all();
-        return view('reservations.index', compact('reservations'));
+        $actives = Reservation::actives()->with('adherent', 'livre', 'exemplaire')->orderBy('livre_id')->orderBy('rang')->get();
+        $anciennes = Reservation::whereNotIn('statut', ['en_attente', 'notifiee'])->with('adherent', 'livre')->latest()->take(20)->get();
+        return view('reservations.index', compact('actives', 'anciennes'));
     }
 
-    // Ouvrir le formulaire vide
+    // Ouvrir le formulaire
     public function create()
     {
-        $adherents = Adherent::all();
-        $livres = Livre::all();
+        $adherents = Adherent::where('statut', 'actif')->orderBy('nom')->get();
+        $livres = Livre::orderBy('titre')->get();
         return view('reservations.create', compact('adherents', 'livres'));
     }
 
@@ -30,51 +33,62 @@ class ReservationController extends Controller
         $request->validate([
             'adherent_id' => 'required|exists:adherents,id',
             'livre_id' => 'required|exists:livres,id',
-            'date_reservation' => 'required|date',
         ]);
 
-        $reservation = new Reservation();
-        $reservation->adherent_id = $request->input('adherent_id');
-        $reservation->livre_id = $request->input('livre_id');
-        $reservation->date_reservation = $request->input('date_reservation');
+        return DB::transaction(function () use ($request) {
+            $adherent = Adherent::findOrFail($request->input('adherent_id'));
+            $livre = Livre::lockForUpdate()->findOrFail($request->input('livre_id'));
+
+            $refus = Reservation::motifRefus($adherent, $livre);
+            if ($refus) {
+                return redirect('/reservations/create')->with('errorMsg', $refus)->withInput();
+            }
+
+            Reservation::reserver($adherent, $livre);
+
+            return redirect('/reservations')->with('successMsg', 'Réservation ajoutée.');
+        });
+    }
+
+    // Passer avant la personne précédente dans la file
+    public function monter($id)
+    {
+        $reservation = Reservation::findOrFail($id);
+
+        $precedente = Reservation::where('livre_id', $reservation->livre_id)
+            ->where('statut', 'en_attente')
+            ->where('rang', '<', $reservation->rang)
+            ->orderByDesc('rang')
+            ->first();
+
+        if ($reservation->statut !== 'en_attente' || ! $precedente) {
+            return redirect('/reservations')->with('errorMsg', 'Cette réservation ne peut pas monter.');
+        }
+
+        // On échange les deux rangs
+        $rang = $reservation->rang;
+        $reservation->rang = $precedente->rang;
+        $precedente->rang = $rang;
         $reservation->save();
+        $precedente->save();
+        JournalActivite::noter('reservation_deplacee', 'reservations', $id);
 
-        return redirect('/reservations')->with('successMsg', 'Réservation ajoutée.');
+        return redirect('/reservations')->with('successMsg', 'File modifiée.');
     }
 
-    // Ouvrir le formulaire rempli
-    public function edit($id)
+    // Annuler
+    public function annuler($id)
     {
-        $reservation = Reservation::findOrFail($id);
-        $adherents = Adherent::all();
-        $livres = Livre::all();
-        return view('reservations.edit', compact('reservation', 'adherents', 'livres'));
-    }
+        return DB::transaction(function () use ($id) {
+            $reservation = Reservation::lockForUpdate()->findOrFail($id);
 
-    // Enregistrer la modification
-    public function update(Request $request, $id)
-    {
-        $request->validate([
-            'adherent_id' => 'required|exists:adherents,id',
-            'livre_id' => 'required|exists:livres,id',
-            'date_reservation' => 'required|date',
-        ]);
+            if (! $reservation->estActive()) {
+                return redirect('/reservations')->with('errorMsg', "Cette réservation n'est plus active.");
+            }
 
-        $reservation = Reservation::findOrFail($id);
-        $reservation->adherent_id = $request->input('adherent_id');
-        $reservation->livre_id = $request->input('livre_id');
-        $reservation->date_reservation = $request->input('date_reservation');
-        $reservation->save();
+            $reservation->terminer('annulee');
 
-        return redirect('/reservations')->with('successMsg', 'Réservation modifiée.');
-    }
-
-    // Supprimer
-    public function destroy($id)
-    {
-        $reservation = Reservation::findOrFail($id);
-        $reservation->delete();
-
-        return redirect('/reservations')->with('successMsg', 'Réservation supprimée.');
+            return redirect('/reservations')->with('successMsg', 'Réservation annulée.');
+        });
     }
 }

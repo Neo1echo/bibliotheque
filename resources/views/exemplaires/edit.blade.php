@@ -1,25 +1,29 @@
 @extends('layouts.app')
 
 @section('contenu')
-    <h1>Modifier un exemplaire</h1>
+    <div class="entete">
+        <h1>Modifier un exemplaire</h1>
+    </div>
+    <p class="aide">Livre : {{ $exemplaire->livre->titre }}</p>
 
-    <form class="carte" method="POST" action="/exemplaires/{{ $exemplaire->id }}">
+    <form class="formulaire" method="POST" action="/exemplaires/{{ $exemplaire->id }}">
         @csrf
         @method('PUT')
 
-        <label for="code">Code</label>
-        <input class="form-control mb-3" type="text" id="code" name="code" value="{{ $exemplaire->code }}" required>
+        <div class="champ">
+            <label for="code_barre">Code-barres</label>
+            <input type="text" id="code_barre" name="code_barre" value="{{ $exemplaire->code_barre }}" required>
+        </div>
 
-        <label for="livre_id">Livre</label>
-        <select class="form-control mb-3" id="livre_id" name="livre_id" required>
-            <option value="">-- Choisir un livre --</option>
-            @foreach($livres as $livre)
-                <option value="{{ $livre->id }}" {{ $exemplaire->livre_id == $livre->id ? 'selected' : '' }}>
-                    {{ $livre->titre }}
-                </option>
-            @endforeach
-        </select>
+        <div class="champ">
+            <label for="etat">État</label>
+            <select id="etat" name="etat" required>
+                <option value="neuf" @selected($exemplaire->etat === 'neuf')>Neuf</option>
+                <option value="bon" @selected($exemplaire->etat === 'bon')>Bon</option>
+                <option value="abime" @selected($exemplaire->etat === 'abime')>Abîmé</option>
+            </select>
+        </div>
 
-        <button class="btn btn-primary" type="submit">Enregistrer</button>
+        <button class="bouton" type="submit">Enregistrer</button>
     </form>
 @endsection

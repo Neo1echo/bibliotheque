@@ -1,0 +1,162 @@
+/* 4. LES PAGES PARTICULIÈRES : connexion, accueil et rayon de livres. */
+
+/* --- Connexion : l'image d'un côté, le formulaire de l'autre --- */
+.connexion {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    min-height: 100vh;
+}
+
+.connexion-image {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 4rem 4rem 0;
+    background: var(--vert);
+    color: var(--vert-clair);
+}
+
+.connexion-image h1 {
+    max-width: 9em;
+    margin-bottom: 1rem;
+    color: var(--blanc);
+    font-size: clamp(2.4rem, 5vw, 4.2rem);
+    line-height: 1.05;
+}
+
+.connexion-formulaire { align-self: center; justify-self: center; width: min(24rem, 100%); padding: 2rem 1.5rem; }
+.connexion-formulaire h2 { margin-bottom: 1.5rem; font-size: 1.9rem; }
+.connexion-formulaire .formulaire > .bouton { justify-self: stretch; }
+
+@media (max-width: 860px) {
+    .connexion { grid-template-columns: 1fr; min-height: 0; }
+    .connexion-image { padding: 2rem 1.5rem 0; }
+    .connexion-image img { height: 7rem; width: 100%; object-fit: cover; object-position: bottom; }
+}
+
+/* --- Accueil : les chiffres --- */
+.chiffres {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    margin: 0;
+    padding: 0;
+    border-block: 1px solid var(--trait);
+    list-style: none;
+}
+
+.chiffres a { display: block; padding: 0.9rem 0.5rem 0.9rem 0; color: var(--texte-doux); text-decoration: none; }
+.chiffres a:hover { color: var(--vert); text-decoration: underline; }
+.chiffres strong { display: block; color: var(--vert); font-family: var(--police-titre); font-size: 1.9rem; font-weight: 500; line-height: 1.2; }
+
+.deux-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 0 3rem; }
+
+/* Les livres les plus empruntés : une pile de livres couchés. --part vient de Blade. */
+.pile { margin: 0; padding: 0; border-bottom: 8px solid var(--vert); list-style: none; }
+
+.pile li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    width: calc(45% + var(--part) * 0.55);
+    padding: 0.55rem 0.9rem;
+    border-bottom: 1px solid var(--fond);
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+/* Les emprunts par mois : une colonne par mois */
+.mois { display: flex; align-items: flex-end; gap: 0.35rem; margin: 0; padding: 0; border-bottom: 8px solid var(--vert); list-style: none; }
+.mois li { flex: 1; min-width: 0; text-align: center; font-size: 0.85rem; }
+.mois span { display: block; height: calc(var(--part) * 0.09rem); background: var(--vert-moyen); border-radius: 2px 2px 0 0; }
+.mois li:last-child span { background: var(--jaune); }
+
+.mois-noms { display: flex; gap: 0.35rem; margin: 0.35rem 0 0; padding: 0; list-style: none; color: var(--texte-doux); font-size: 0.8rem; }
+.mois-noms li { flex: 1; min-width: 0; text-align: center; }
+
+/* --- Le rayon : chaque livre est un bouton posé sur une planche --- */
+.rayon {
+    --etage: 17rem;            /* hauteur d'un étage */
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0 0.75rem;
+    list-style: none;
+    /* Une planche en bas de chaque étage */
+    background: repeating-linear-gradient(to bottom,
+        #E3EBE6 0, #E3EBE6 calc(var(--etage) - 0.75rem),
+        var(--vert) calc(var(--etage) - 0.75rem), var(--vert) var(--etage));
+}
+
+.rayon > li { display: flex; align-items: flex-end; height: var(--etage); padding-bottom: 0.75rem; }
+
+.livre {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    width: 4.2rem;
+    height: 14rem;
+    margin-right: 3px;
+    padding: 0.7rem 0.2rem 0.6rem;
+    border: 0;
+    border-radius: 3px 3px 0 0;
+    font: inherit;
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+
+/* Des tailles différentes, comme dans un vrai rayon */
+.rayon > li:nth-child(3n) .livre { height: 12.6rem; }
+.rayon > li:nth-child(4n+1) .livre { width: 4.9rem; }
+.rayon > li:nth-child(5n+2) .livre { height: 15rem; }
+
+.livre:hover, .livre:focus-visible { transform: translateY(-0.6rem); }
+
+/* Le titre se lit de bas en haut, sur deux lignes au maximum */
+.livre-titre {
+    flex: 1;
+    min-height: 0;
+    max-width: 3.4rem;
+    overflow: hidden;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: var(--police-titre);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: right;
+}
+
+/* La cote : l'étiquette blanche collée en bas des livres de bibliothèque */
+.livre-cote {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.15rem 0;
+    background: var(--blanc);
+    color: var(--texte);
+    font-size: 0.7rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+/* Une couleur par catégorie */
+.teinte-0 { background: #9CC3B0; color: var(--texte); }
+.teinte-1 { background: var(--vert-moyen); color: var(--blanc); }
+.teinte-2 { background: var(--jaune); color: var(--texte); }
+.teinte-3 { background: var(--brique); color: var(--blanc); }
+.teinte-4 { background: #2B5675; color: var(--blanc); }
+.teinte-5 { background: #6B3A4E; color: var(--blanc); }
+
+/* Aucun exemplaire disponible : le livre laisse un vide dans le rayon */
+.livre-sorti {
+    border: 2px dashed #6F867A;
+    border-bottom: 0;
+    background: transparent;
+    color: var(--texte-doux);
+}
+
+.legende { margin-top: 0.75rem; color: var(--texte-doux); font-size: 0.95rem; }
+
+/* --- Pages d'erreur --- */
+.erreur { display: grid; align-content: center; justify-items: start; gap: 1rem; min-height: 100vh; padding: 2rem; max-width: 40rem; margin: 0 auto; }

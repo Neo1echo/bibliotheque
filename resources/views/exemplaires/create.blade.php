@@ -1,22 +1,37 @@
 @extends('layouts.app')
 
 @section('contenu')
-    <h1>Ajouter un exemplaire</h1>
+    <div class="entete">
+        <h1>Ajouter un exemplaire</h1>
+    </div>
 
-    <form class="carte" method="POST" action="/exemplaires">
+    <form class="formulaire" method="POST" action="/exemplaires">
         @csrf
 
-        <label for="code">Code</label>
-        <input class="form-control mb-3" type="text" id="code" name="code" value="{{ old('code') }}" required>
+        <div class="champ">
+            <label for="livre_id">Livre</label>
+            <select id="livre_id" name="livre_id" required>
+                <option value="">-- Choisir un livre --</option>
+                @foreach($livres as $livre)
+                    <option value="{{ $livre->id }}" @selected(old('livre_id') == $livre->id)>{{ $livre->titre }}</option>
+                @endforeach
+            </select>
+        </div>
 
-        <label for="livre_id">Livre</label>
-        <select class="form-control mb-3" id="livre_id" name="livre_id" required>
-            <option value="">-- Choisir un livre --</option>
-            @foreach($livres as $livre)
-                <option value="{{ $livre->id }}">{{ $livre->titre }}</option>
-            @endforeach
-        </select>
+        <div class="champ">
+            <label for="code_barre">Code-barres</label>
+            <input type="text" id="code_barre" name="code_barre" value="{{ old('code_barre') }}" required>
+        </div>
 
-        <button class="btn btn-primary" type="submit">Enregistrer</button>
+        <div class="champ">
+            <label for="etat">État</label>
+            <select id="etat" name="etat" required>
+                <option value="neuf" @selected(old('etat', 'bon') === 'neuf')>Neuf</option>
+                <option value="bon" @selected(old('etat', 'bon') === 'bon')>Bon</option>
+                <option value="abime" @selected(old('etat', 'bon') === 'abime')>Abîmé</option>
+            </select>
+        </div>
+
+        <button class="bouton" type="submit">Enregistrer</button>
     </form>
 @endsection

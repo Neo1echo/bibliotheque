@@ -1,60 +1,37 @@
-
 @extends('layouts.app')
 
 @section('contenu')
+    <div class="entete">
+        <h1>Paramètres</h1>
+    </div>
+    <p class="aide">Ces règles sont utilisées par tout le site. Une modification s'applique tout de suite.</p>
 
-    <h1>Liste des paramètres</h1>
-
-    <a class="btn btn-primary mb-3" href="/parametres/create">
-        Ajouter un paramètre
-    </a>
-
-    <div class="table-responsive">
-        <table class="table table-striped">
-
-            <tr>
-                <th>ID</th>
-                <th>Nom</th>
-                <th>Valeur</th>
-                <th>Action</th>
-            </tr>
-
-            @forelse($parametres as $parametre)
+    <div class="tableau">
+        <table>
+            <thead>
                 <tr>
-                    <td>{{ $parametre->id }}</td>
-                    <td>{{ $parametre->nom }}</td>
+                    <th>Règle</th>
+                    <th>Valeur</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($parametres as $parametre)
+                <tr>
+                    <td>{{ $parametre->libelle() }}</td>
                     <td>{{ $parametre->valeur }}</td>
-
-                    <td class="text-nowrap">
-
-                        <a class="btn btn-success btn-sm"
-                           href="/parametres/{{ $parametre->id }}/edit">
-                            Modifier
-                        </a>
-
-                        <form class="d-inline"
-                              method="POST"
-                              action="/parametres/{{ $parametre->id }}"
-                              onsubmit="return confirm('Voulez-vous vraiment supprimer ?')">
-
-                            @csrf
-                            @method('DELETE')
-
-                            <button class="btn btn-danger btn-sm" type="submit">
-                                Supprimer
-                            </button>
-
-                        </form>
-
+                    <td>
+                        <div class="actions">
+                            <a class="bouton bouton-secondaire bouton-petit" href="/parametres/{{ $parametre->cle }}/edit">Modifier</a>
+                        </div>
                     </td>
                 </tr>
-            @empty
+                @empty
                 <tr>
-                    <td colspan="4">Aucun paramètre pour le moment.</td>
+                    <td class="vide" colspan="3">Aucun paramètre.</td>
                 </tr>
-            @endforelse
-
+                @endforelse
+            </tbody>
         </table>
     </div>
-
 @endsection

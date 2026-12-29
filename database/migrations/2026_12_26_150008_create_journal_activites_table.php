@@ -11,7 +11,13 @@ return new class extends Migration
         Schema::create('journal_activites', function (Blueprint $table) {
             $table->id();
             $table->string('action');
-            $table->timestamps();
+            $table->string('table_cible')->nullable();
+            $table->integer('cible_id')->nullable();
+            $table->text('details')->nullable();
+            $table->string('adresse_ip')->nullable();
+            $table->timestamp('created_at')->nullable();
+            $table->foreignId('user_id')->nullable()->constrained();
+            $table->foreignId('adherent_id')->nullable()->constrained();
         });
     }
 

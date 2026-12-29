@@ -10,9 +10,10 @@ return new class extends Migration
     {
         Schema::create('exemplaires', function (Blueprint $table) {
             $table->id();
-            $table->string('code')->unique();
+            $table->string('code_barre')->unique();
+            $table->string('etat')->default('bon'); // neuf, bon, abime
+            $table->string('statut')->default('disponible'); // disponible, emprunte, reserve, perdu
             $table->foreignId('livre_id')->constrained();
-            $table->string('statut')->default('disponible');
             $table->timestamps();
         });
     }

@@ -1,15 +1,24 @@
 @extends('layouts.app')
 
 @section('contenu')
-    <h1>Modifier une catégorie</h1>
+    <div class="entete">
+        <h1>Modifier une catégorie</h1>
+    </div>
 
-    <form class="carte" method="POST" action="/categories/{{ $categorie->id }}">
+    <form class="formulaire" method="POST" action="/categories/{{ $categorie->id }}">
         @csrf
         @method('PUT')
 
-        <label for="nom">Nom</label>
-        <input class="form-control mb-3" type="text" id="nom" name="nom" value="{{ $categorie->nom }}" required>
+        <div class="champ">
+            <label for="nom">Nom</label>
+            <input type="text" id="nom" name="nom" value="{{ $categorie->nom }}" required>
+        </div>
 
-        <button class="btn btn-primary" type="submit">Enregistrer</button>
+        <div class="champ">
+            <label for="duree_pret_jours">Durée de prêt (jours)</label>
+            <input type="number" id="duree_pret_jours" name="duree_pret_jours" value="{{ $categorie->duree_pret_jours }}" min="1" max="90" required>
+        </div>
+
+        <button class="bouton" type="submit">Enregistrer</button>
     </form>
 @endsection

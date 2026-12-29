@@ -3,22 +3,28 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     public function run(): void
     {
-        // User de test
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Le personnel (à changer avant une vraie utilisation)
+        $this->user('Administrateur', 'admin@biblio.ma', 'Admin2026', 'administrateur');
+        $this->user('Bibliothécaire', 'biblio@biblio.ma', 'Biblio2026', 'bibliothecaire');
 
-        // Données de la bibliothèque
+        // Les données de la bibliothèque
         $this->call(BibliothequeSeeder::class);
+    }
+
+    private function user($nom, $email, $password, $role)
+    {
+        $user = new User();
+        $user->nom = $nom;
+        $user->email = $email;
+        $user->password = $password;
+        $user->role = $role;
+        $user->doit_changer_mdp = false;
+        $user->save();
     }
 }

@@ -9,10 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('parametres', function (Blueprint $table) {
-            $table->id();
-            $table->string('nom');
-            $table->string('valeur');
-            $table->timestamps();
+            $table->string('cle')->primary();
+            $table->integer('valeur');
+            $table->timestamp('updated_at')->nullable();
         });
     }
 

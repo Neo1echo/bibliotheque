@@ -1,38 +1,58 @@
 @extends('layouts.app')
 
 @section('contenu')
-    <h1>Liste des adhérents</h1>
-    <a class="btn btn-primary mb-3" href="/adherents/create">Ajouter</a>
+    <div class="entete">
+        <h1>Liste des adhérents</h1>
+        <a class="bouton" href="/adherents/create">Ajouter</a>
+    </div>
 
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <tr>
-                <th>ID</th>
-                <th>Nom</th>
-                <th>Prénom</th>
-                <th>Email</th>
-                <th>Action</th>
-            </tr>
-            @forelse($adherents as $adherent)
+    <form class="filtres" method="GET" action="/adherents">
+        <label>Chercher
+            <input type="search" id="recherche" name="q" value="{{ $mot }}" placeholder="Nom, email ou numéro">
+        </label>
+        <select name="statut" aria-label="Statut">
+            <option value="">Tous les statuts</option>
+            <option value="actif" @selected($statut === 'actif')>Actifs</option>
+            <option value="desactive" @selected($statut === 'desactive')>Désactivés</option>
+        </select>
+        <button class="bouton bouton-secondaire" type="submit">Chercher</button>
+    </form>
+
+    <div class="tableau">
+        <table>
+            <thead>
                 <tr>
-                    <td>{{ $adherent->id }}</td>
-                    <td>{{ $adherent->nom }}</td>
-                    <td>{{ $adherent->prenom }}</td>
-                    <td>{{ $adherent->email }}</td>
-                    <td class="text-nowrap">
-                        <a class="btn btn-success btn-sm" href="/adherents/{{ $adherent->id }}/edit">Modifier</a>
-                        <form class="d-inline" method="POST" action="/adherents/{{ $adherent->id }}" onsubmit="return confirm('Voulez-vous vraiment supprimer ?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                        </form>
+                    <th>Numéro</th>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($adherents as $adherent)
+                <tr data-cherchable="{{ $adherent->numero_adherent }} {{ $adherent->nomComplet() }} {{ $adherent->email }}">
+                    <td>{{ $adherent->numero_adherent }}</td>
+                    <td>{{ $adherent->nomComplet() }}</td>
+                    <td>{{ $adherent->email ?? '—' }}</td>
+                    <td>@include('partials.statut', ['statut' => $adherent->statut])</td>
+                    <td>
+                        <div class="actions">
+                            <a class="bouton bouton-secondaire bouton-petit" href="/adherents/{{ $adherent->id }}">Voir la fiche</a>
+                            <form method="POST" action="/adherents/{{ $adherent->id }}" data-confirmation="Voulez-vous vraiment supprimer ?">
+                                @csrf
+                                @method('DELETE')
+                                <button class="bouton bouton-danger bouton-petit" type="submit">Supprimer</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
-            @empty
+                @empty
                 <tr>
-                    <td colspan="5">Aucun adhérent pour le moment.</td>
+                    <td class="vide" colspan="5">Aucun adhérent trouvé.</td>
                 </tr>
-            @endforelse
+                @endforelse
+            </tbody>
         </table>
     </div>
 @endsection

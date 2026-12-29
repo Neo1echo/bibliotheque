@@ -1,34 +1,44 @@
 @extends('layouts.app')
 
 @section('contenu')
-    <h1>Liste des catégories</h1>
-    <a class="btn btn-primary mb-3" href="/categories/create">Ajouter</a>
+    <div class="entete">
+        <h1>Liste des catégories</h1>
+        <a class="bouton" href="/categories/create">Ajouter</a>
+    </div>
 
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <tr>
-                <th>ID</th>
-                <th>Nom</th>
-                <th>Action</th>
-            </tr>
-            @forelse($categories as $categorie)
+    <div class="tableau">
+        <table>
+            <thead>
                 <tr>
-                    <td>{{ $categorie->id }}</td>
+                    <th>Nom</th>
+                    <th>Durée de prêt</th>
+                    <th>Livres</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($categories as $categorie)
+                <tr>
                     <td>{{ $categorie->nom }}</td>
-                    <td class="text-nowrap">
-                        <a class="btn btn-success btn-sm" href="/categories/{{ $categorie->id }}/edit">Modifier</a>
-                        <form class="d-inline" method="POST" action="/categories/{{ $categorie->id }}" onsubmit="return confirm('Voulez-vous vraiment supprimer ?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                        </form>
+                    <td>{{ $categorie->duree_pret_jours }} jours</td>
+                    <td>{{ $categorie->livres_count }}</td>
+                    <td>
+                        <div class="actions">
+                            <a class="bouton bouton-secondaire bouton-petit" href="/categories/{{ $categorie->id }}/edit">Modifier</a>
+                            <form method="POST" action="/categories/{{ $categorie->id }}" data-confirmation="Voulez-vous vraiment supprimer ?">
+                                @csrf
+                                @method('DELETE')
+                                <button class="bouton bouton-danger bouton-petit" type="submit">Supprimer</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
-            @empty
+                @empty
                 <tr>
-                    <td colspan="3">Aucune catégorie pour le moment.</td>
+                    <td class="vide" colspan="4">Aucune catégorie pour le moment.</td>
                 </tr>
-            @endforelse
+                @endforelse
+            </tbody>
         </table>
     </div>
 @endsection

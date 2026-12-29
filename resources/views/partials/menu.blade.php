@@ -1,46 +1,43 @@
-<nav class="menu navbar navbar-expand-lg navbar-dark py-2">
-    <div class="container">
-        <a class="navbar-brand fs-4" href="/">Bibliothèque</a>
+<nav class="menu" id="menu" aria-label="Menu principal">
+    <div class="menu-interieur">
+        <a class="marque" href="/">Bibliothèque</a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Ouvrir le menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+        <div class="menu-groupe">
+            <a href="/" @if(request()->is('/')) aria-current="page" @endif>Accueil</a>
+        </div>
 
-        <div class="collapse navbar-collapse" id="menu">
-            <ul class="navbar-nav me-auto gap-lg-3">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Catalogue</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="/livres">Livres</a></li>
-                        <li><a class="dropdown-item" href="/auteurs">Auteurs</a></li>
-                        <li><a class="dropdown-item" href="/categories">Catégories</a></li>
-                        <li><a class="dropdown-item" href="/exemplaires">Exemplaires</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Prêts</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="/emprunts">Emprunts</a></li>
-                        <li><a class="dropdown-item" href="/reservations">Réservations</a></li>
-                        <li><a class="dropdown-item" href="/sanctions">Sanctions</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/adherents">Adhérents</a>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Gestion</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="/notifications">Notifications</a></li>
-                        <li><a class="dropdown-item" href="/parametres">Paramètres</a></li>
-                        <li><a class="dropdown-item" href="/journal">Journal</a></li>
-                    </ul>
-                </li>
-            </ul>
+        <div class="menu-groupe">
+            <p>Au guichet</p>
+            <a href="/emprunts" @if(request()->is('emprunts*')) aria-current="page" @endif>Emprunts</a>
+            <a href="/reservations" @if(request()->is('reservations*')) aria-current="page" @endif>Réservations</a>
+            <a href="/adherents" @if(request()->is('adherents*')) aria-current="page" @endif>Adhérents</a>
+            <a href="/sanctions" @if(request()->is('sanctions*')) aria-current="page" @endif>Sanctions</a>
+            <a href="/notifications" @if(request()->is('notifications*')) aria-current="page" @endif>Notifications</a>
+        </div>
 
+        <div class="menu-groupe">
+            <p>Catalogue</p>
+            <a href="/livres" @if(request()->is('livres*')) aria-current="page" @endif>Livres</a>
+            <a href="/exemplaires" @if(request()->is('exemplaires*')) aria-current="page" @endif>Exemplaires</a>
+            <a href="/auteurs" @if(request()->is('auteurs*')) aria-current="page" @endif>Auteurs</a>
+            <a href="/categories" @if(request()->is('categories*')) aria-current="page" @endif>Catégories</a>
+        </div>
+
+        @if(auth('web')->user()->estAdministrateur())
+            <div class="menu-groupe">
+                <p>Administration</p>
+                <a href="/personnel" @if(request()->is('personnel*')) aria-current="page" @endif>Personnel</a>
+                <a href="/parametres" @if(request()->is('parametres*')) aria-current="page" @endif>Paramètres</a>
+                <a href="/rapports" @if(request()->is('rapports*')) aria-current="page" @endif>Rapports</a>
+                <a href="/journal" @if(request()->is('journal*')) aria-current="page" @endif>Journal</a>
+            </div>
+        @endif
+
+        <div class="menu-compte">
+            <a href="/mot-de-passe" title="Changer mon mot de passe">{{ auth('web')->user()->nom }}</a>
             <form method="POST" action="/logout">
                 @csrf
-                <button class="btn btn-outline-light" type="submit">Se déconnecter</button>
+                <button class="bouton bouton-secondaire bouton-petit" type="submit">Se déconnecter</button>
             </form>
         </div>
     </div>

@@ -1,46 +1,60 @@
 @extends('layouts.app')
 
 @section('contenu')
+    <div class="entete">
+        <h1>Ajouter un livre</h1>
+    </div>
 
-    <h1>Ajouter un livre</h1>
-
-    <form class="carte" method="POST" action="/livres">
+    <form class="formulaire" method="POST" action="/livres">
         @csrf
 
-        <label for="titre">Titre</label>
-        <input class="form-control mb-3"
-               type="text"
-               id="titre"
-               name="titre"
-               value="{{ old('titre') }}"
-               required>
+        <div class="champ">
+            <label for="cote">Cote (place sur le rayon)</label>
+            <input type="text" id="cote" name="cote" value="{{ old('cote') }}" required>
+        </div>
 
-        <label for="auteur_id">Auteur</label>
-        <select class="form-control mb-3" id="auteur_id" name="auteur_id" required>
-            <option value="">Choisir un auteur</option>
+        <div class="champ">
+            <label for="titre">Titre</label>
+            <input type="text" id="titre" name="titre" value="{{ old('titre') }}" required>
+        </div>
 
-            @foreach($auteurs as $auteur)
-                <option value="{{ $auteur->id }}">
-                    {{ $auteur->nom }}
-                </option>
-            @endforeach
-        </select>
+        <div class="champ">
+            <label for="categorie_id">Catégorie</label>
+            <select id="categorie_id" name="categorie_id" required>
+                <option value="">-- Choisir une catégorie --</option>
+                @foreach($categories as $categorie)
+                    <option value="{{ $categorie->id }}" @selected(old('categorie_id') == $categorie->id)>{{ $categorie->nom }}</option>
+                @endforeach
+            </select>
+        </div>
 
-        <label for="categorie_id">Catégorie</label>
-        <select class="form-control mb-3" id="categorie_id" name="categorie_id" required>
-            <option value="">Choisir une catégorie</option>
+        <fieldset class="champ">
+            <legend>Auteurs (un ou plusieurs)</legend>
+            <div class="cases">
+                @foreach($auteurs as $auteur)
+                    <label class="case">
+                        <input type="checkbox" id="auteur{{ $auteur->id }}" name="auteurs[]" value="{{ $auteur->id }}" @checked(in_array($auteur->id, old('auteurs', [])))>
+                        {{ $auteur->nom }}
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
 
-            @foreach($categories as $categorie)
-                <option value="{{ $categorie->id }}">
-                    {{ $categorie->nom }}
-                </option>
-            @endforeach
-        </select>
+        <div class="champ">
+            <label for="isbn">ISBN (10 ou 13 chiffres, sans tirets)</label>
+            <input type="text" id="isbn" name="isbn" value="{{ old('isbn') }}" pattern="[0-9]{13}|[0-9]{9}[0-9X]" title="Écrivez 10 ou 13 chiffres, sans tirets.">
+        </div>
 
-        <button class="btn btn-primary" type="submit">
-            Enregistrer
-        </button>
+        <div class="champ">
+            <label for="editeur">Éditeur</label>
+            <input type="text" id="editeur" name="editeur" value="{{ old('editeur') }}">
+        </div>
 
+        <div class="champ">
+            <label for="annee">Année</label>
+            <input type="number" id="annee" name="annee" value="{{ old('annee') }}">
+        </div>
+
+        <button class="bouton" type="submit">Enregistrer</button>
     </form>
-
 @endsection

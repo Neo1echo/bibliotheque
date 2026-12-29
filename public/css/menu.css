@@ -1,0 +1,145 @@
+/* 2. LA STRUCTURE : le menu et la place du contenu. */
+
+/* --- Le personnel : menu à gauche, contenu à droite --- */
+.page {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.75rem 1rem;
+    background: var(--vert);
+    color: var(--vert-clair);
+}
+
+/* Le menu reste visible quand on descend dans la page */
+.menu-interieur {
+    position: sticky;
+    top: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: calc(100vh - 3.5rem);
+    overflow-y: auto;
+}
+
+.marque {
+    padding: 0 0.75rem;
+    color: var(--blanc);
+    font-family: var(--police-titre);
+    font-size: 1.5rem;
+    text-decoration: none;
+}
+
+.menu-groupe p {
+    padding: 0 0.75rem 0.25rem;
+    color: var(--jaune);
+    font-size: 0.9rem;
+}
+
+.menu a:not(.marque) {
+    display: block;
+    padding: 0.28rem 0.75rem;
+    border-radius: 4px;
+    color: var(--blanc);
+    text-decoration: none;
+}
+
+.menu a:not(.marque):hover { background: var(--vert-moyen); }
+
+/* La page ouverte : aria-current est écrit par Blade */
+.menu a[aria-current='page'] {
+    background: var(--vert-clair) !important;
+    color: var(--vert) !important;
+    font-weight: 600;
+}
+
+.menu-compte {
+    padding-top: 1rem;
+    border-top: 1px solid var(--vert-moyen);
+}
+
+.menu-compte .bouton { margin: 0.5rem 0.75rem 0; }
+
+.contenu {
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 2.5rem;
+}
+
+/* Le bouton du menu sert seulement sur téléphone */
+.barre-mobile { display: none; }
+
+/* --- L'adhérent : menu en haut --- */
+.page-adherent { display: block; }
+
+.page-adherent .menu { padding: 0.75rem 2.5rem; }
+
+.page-adherent .menu-interieur,
+.page-adherent .menu-groupe,
+.page-adherent .menu-compte {
+    position: static;
+    max-height: none;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.page-adherent .marque { padding-left: 0; margin-right: 1.5rem; }
+
+.page-adherent .menu-compte {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+}
+
+.page-adherent .menu-compte .bouton { margin: 0 0 0 0.5rem; }
+
+/* --- Téléphone et petite tablette --- */
+@media (max-width: 860px) {
+    .page { display: block; }
+
+    .barre-mobile {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        background: var(--vert);
+    }
+
+    .barre-mobile .marque { padding: 0; }
+
+    .menu,
+    .page-adherent .menu {
+        display: none;
+        padding: 0.5rem 0.5rem 1.5rem;
+    }
+
+    .menu-interieur { position: static; max-height: none; }
+
+    /* menu.js ajoute la classe "ouvert" */
+    .menu.ouvert { display: flex; }
+
+    .menu .marque { display: none; }
+
+    .page-adherent .menu-interieur,
+    .page-adherent .menu-groupe,
+    .page-adherent .menu-compte {
+        flex-direction: column;
+        align-items: stretch;
+        margin: 0;
+    }
+
+    .page-adherent .menu-compte .bouton { margin: 0.5rem 0.75rem 0; }
+
+    .contenu { padding: 1.5rem 1rem; }
+
+    h1 { font-size: 1.8rem; }
+}

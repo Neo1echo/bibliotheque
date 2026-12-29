@@ -1,0 +1,239 @@
+/* 3. LES COMPOSANTS : les morceaux utilisés dans plusieurs pages. */
+
+/* --- Le haut d'une page : titre à gauche, bouton à droite --- */
+.entete {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.aide {
+    margin: -0.75rem 0 1.5rem;
+    color: var(--texte-doux);
+}
+
+.section { margin-top: 2.75rem; }
+.section > h2 { margin-bottom: 0.85rem; }
+
+/* --- Les boutons --- */
+.bouton {
+    display: inline-block;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--vert);
+    border-radius: 6px;
+    background: var(--vert);
+    color: var(--blanc);
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.bouton:hover { background: var(--vert-moyen); }
+
+.bouton-secondaire { background: var(--blanc); border-color: var(--trait); color: var(--vert); }
+.bouton-secondaire:hover { background: var(--vert-clair); }
+
+.bouton-danger { background: transparent; border-color: transparent; color: var(--brique); }
+.bouton-danger:hover { background: var(--brique); color: var(--blanc); }
+
+.bouton-petit { padding: 0.3rem 0.7rem; font-size: 0.92rem; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.actions form { margin: 0; }
+
+/* --- Les formulaires --- */
+.formulaire {
+    display: grid;
+    gap: 1.15rem;
+    max-width: 34rem;
+}
+
+.formulaire .bouton { justify-self: start; }
+
+.champ { display: grid; gap: 0.3rem; }
+.champ label, .champ legend { font-weight: 600; }
+
+fieldset.champ { margin: 0; padding: 0; border: 0; min-width: 0; }
+fieldset.champ legend { padding: 0; margin-bottom: 0.3rem; }
+
+input, select {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #7E9488;
+    border-radius: 6px;
+    background: var(--blanc);
+    color: var(--texte);
+    font: inherit;
+}
+
+input[type='checkbox'] {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--vert);
+}
+
+.case {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.2rem 0;
+    font-weight: 400 !important;
+}
+
+.cases {
+    max-height: 13rem;
+    padding: 0.6rem 0.75rem;
+    overflow-y: auto;
+    border: 1px solid #7E9488;
+    border-radius: 6px;
+    background: var(--blanc);
+}
+
+/* formulaire.js écrit le message sous le champ */
+.champ-erreur { color: var(--brique); font-size: 0.95rem; }
+[aria-invalid='true'] { border-color: var(--brique); }
+
+/* Le mot de passe et son bouton "Afficher" */
+.mot-de-passe { display: flex; gap: 0.5rem; }
+
+/* --- La ligne de recherche et de filtres --- */
+.filtres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+}
+
+.filtres input, .filtres select { width: auto; max-width: 100%; }
+.filtres input[type='search'] { width: 20rem; }
+.filtres label { display: grid; font-size: 0.92rem; color: var(--texte-doux); }
+
+.choix { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 1.25rem; }
+
+/* Le choix actif : aria-pressed (bouton) ou aria-current (lien) */
+.bouton[aria-pressed='true'], .bouton[aria-current='true'] {
+    background: var(--vert);
+    border-color: var(--vert);
+    color: var(--blanc);
+}
+
+.resultat { margin-bottom: 0.75rem; color: var(--texte-doux); }
+
+/* --- Les tableaux --- */
+.tableau {
+    overflow-x: auto;
+    border-top: 3px solid var(--vert);
+    background: var(--blanc);
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+th, td {
+    padding: 0.7rem 0.8rem;
+    border-bottom: 1px solid var(--trait);
+    text-align: left;
+    vertical-align: middle;
+}
+
+th { color: var(--texte-doux); font-size: 0.95rem; font-weight: 600; }
+
+/* Les boutons d'une ligne restent côte à côte */
+td .actions { flex-wrap: nowrap; }
+
+tbody tr:hover { background: var(--fond); }
+
+/* tableau.js transforme chaque titre de colonne en bouton de tri */
+th button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+th button:hover { color: var(--vert); text-decoration: underline; }
+th[aria-sort='ascending'] button::after { content: ' ▲'; font-size: 0.7em; }
+th[aria-sort='descending'] button::after { content: ' ▼'; font-size: 0.7em; }
+
+.vide { color: var(--texte-doux); }
+
+/* Sur téléphone, chaque ligne devient un bloc. data-titre est écrit par tableau.js */
+@media (max-width: 700px) {
+    .tableau.pret thead { display: none; }
+    .tableau.pret table, .tableau.pret tbody, .tableau.pret tr, .tableau.pret td { display: block; }
+    .tableau.pret tr { padding: 0.75rem 1rem; border-bottom: 1px solid var(--trait); }
+    .tableau.pret td {
+        position: relative;
+        min-height: 1.9rem;
+        padding: 0.2rem 0 0.2rem 8rem;
+        border: 0;
+    }
+    .tableau.pret td .actions { flex-wrap: wrap; }
+    .tableau.pret td::before { content: attr(data-titre); position: absolute; left: 0; color: var(--texte-doux); font-size: 0.92rem; }
+    .tableau.pret td.vide { padding-left: 0; }
+    .tableau.pret td.vide::before { content: none; }
+}
+
+/* --- Les étiquettes de statut --- */
+.statut {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border-radius: 3px;
+    background: #F8E3B4;
+    color: #5B3F06;
+    font-size: 0.92rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.statut-vert { background: var(--vert-clair); color: var(--vert); }
+.statut-rouge { background: var(--brique); color: var(--blanc); }
+
+/* --- Les messages après une action --- */
+.message {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    border-left: 6px solid var(--vert);
+    background: var(--vert-clair);
+}
+
+.message-erreur { border-color: var(--brique); background: #F6DDD4; }
+
+/* --- La fenêtre de confirmation et la fiche d'un livre --- */
+dialog {
+    width: min(30rem, calc(100vw - 2rem));
+    padding: 1.75rem;
+    border: 0;
+    border-top: 8px solid var(--jaune);
+    border-radius: 6px;
+    color: var(--texte);
+}
+
+dialog::backdrop { background: rgb(14 43 31 / 0.6); }
+dialog h2, dialog h3 { margin-bottom: 0.75rem; font-size: 1.5rem; }
+dialog .actions { margin-top: 1.5rem; }
+
+/* --- Une liste "nom : valeur" (fiche adhérent, fiche livre) --- */
+.fiche {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.4rem 1.5rem;
+    margin: 0;
+}
+
+.fiche dt { color: var(--texte-doux); }
+.fiche dd { margin: 0; overflow-wrap: anywhere; }
+
+.pagination { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; }

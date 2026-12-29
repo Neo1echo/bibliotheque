@@ -1,43 +1,28 @@
-
 @extends('layouts.app')
 
 @section('contenu')
+    <div class="entete">
+        <h1>Envoyer un message</h1>
+    </div>
 
-    <h1>Ajouter une notification</h1>
-
-    <form class="carte" method="POST" action="/notifications">
+    <form class="formulaire" method="POST" action="/notifications">
         @csrf
 
-        <label for="adherent_id">Adhérent</label>
+        <div class="champ">
+            <label for="adherent_id">Adhérent</label>
+            <select id="adherent_id" name="adherent_id" required>
+                <option value="">-- Choisir un adhérent --</option>
+                @foreach($adherents as $adherent)
+                    <option value="{{ $adherent->id }}" @selected(old('adherent_id') == $adherent->id)>{{ $adherent->nomComplet() }} ({{ $adherent->numero_adherent }})</option>
+                @endforeach
+            </select>
+        </div>
 
-        <select class="form-control mb-3"
-                id="adherent_id"
-                name="adherent_id"
-                required>
+        <div class="champ">
+            <label for="message">Message</label>
+            <input type="text" id="message" name="message" value="{{ old('message') }}" maxlength="255" required>
+        </div>
 
-            <option value="">Choisir un adhérent</option>
-
-            @foreach($adherents as $adherent)
-                <option value="{{ $adherent->id }}"
-                    {{ old('adherent_id') == $adherent->id ? 'selected' : '' }}>
-                    {{ $adherent->nom }} {{ $adherent->prenom }}
-                </option>
-            @endforeach
-
-        </select>
-
-        <label for="message">Message</label>
-
-        <textarea class="form-control mb-3"
-                  id="message"
-                  name="message"
-                  rows="4"
-                  required>{{ old('message') }}</textarea>
-
-        <button class="btn btn-primary" type="submit">
-            Enregistrer
-        </button>
-
+        <button class="bouton" type="submit">Envoyer</button>
     </form>
-
 @endsection

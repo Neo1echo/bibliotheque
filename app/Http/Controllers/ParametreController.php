@@ -2,75 +2,41 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\JournalActivite;
 use App\Models\Parametre;
 use Illuminate\Http\Request;
 
+// Les règles de la bibliothèque. On les modifie, on n'en ajoute pas : le code les utilise.
 class ParametreController extends Controller
 {
     // Afficher la liste
     public function index()
     {
         $parametres = Parametre::all();
-
         return view('parametres.index', compact('parametres'));
     }
 
-    // Ouvrir le formulaire vide
-    public function create()
-    {
-        return view('parametres.create');
-    }
-
-    // Enregistrer
-    public function store(Request $request)
-    {
-        $request->validate([
-            'nom' => 'required|max:255|unique:parametres,nom',
-            'valeur' => 'required|max:255',
-        ]);
-
-        $parametre = new Parametre();
-        $parametre->nom = $request->nom;
-        $parametre->valeur = $request->valeur;
-        $parametre->save();
-
-        return redirect('/parametres')
-            ->with('successMsg', 'Parametre ajoute avec succes.');
-    }
-
     // Ouvrir le formulaire rempli
-    public function edit($id)
+    public function edit($cle)
     {
-        $parametre = Parametre::findOrFail($id);
-
+        $parametre = Parametre::findOrFail($cle);
         return view('parametres.edit', compact('parametre'));
     }
 
     // Enregistrer la modification
-    public function update(Request $request, $id)
+    public function update(Request $request, $cle)
     {
-        $request->validate([
-            'nom' => 'required|max:255|unique:parametres,nom,' . $id,
-            'valeur' => 'required|max:255',
-        ]);
+        // On peut interdire les prolongations (0), mais les autres règles valent au moins 1
+        $minimum = $cle === 'nombre_prolongations' ? 0 : 1;
+        $request->validate(['valeur' => "required|integer|between:$minimum,365"]);
 
-        $parametre = Parametre::findOrFail($id);
-
-        $parametre->nom = $request->nom;
-        $parametre->valeur = $request->valeur;
+        $parametre = Parametre::findOrFail($cle);
+        $ancienne = $parametre->valeur;
+        $parametre->valeur = $request->input('valeur');
         $parametre->save();
 
-        return redirect('/parametres')
-            ->with('successMsg', 'Parametre modifie avec succes.');
-    }
+        JournalActivite::noter('parametre', 'parametres', null, "$cle : $ancienne -> {$parametre->valeur}");
 
-    // Supprimer
-    public function destroy($id)
-    {
-        $parametre = Parametre::findOrFail($id);
-        $parametre->delete();
-
-        return redirect('/parametres')
-            ->with('successMsg', 'Parametre supprime avec succes.');
+        return redirect('/parametres')->with('successMsg', 'Paramètre modifié.');
     }
 }

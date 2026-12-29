@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Categorie;
-use App\Models\Livre;
 use Illuminate\Http\Request;
 
 class CategorieController extends Controller
@@ -11,7 +10,7 @@ class CategorieController extends Controller
     // Afficher la liste
     public function index()
     {
-        $categories = Categorie::all();
+        $categories = Categorie::withCount('livres')->orderBy('nom')->get();
         return view('categories.index', compact('categories'));
     }
 
@@ -25,11 +24,13 @@ class CategorieController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nom' => 'required|max:255',
+            'nom' => 'required|max:255|unique:categories,nom',
+            'duree_pret_jours' => 'required|integer|between:1,90',
         ]);
 
         $categorie = new Categorie();
         $categorie->nom = $request->input('nom');
+        $categorie->duree_pret_jours = $request->input('duree_pret_jours');
         $categorie->save();
 
         return redirect('/categories')->with('successMsg', 'Catégorie ajoutée.');
@@ -46,11 +47,13 @@ class CategorieController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'nom' => 'required|max:255',
+            'nom' => 'required|max:255|unique:categories,nom,' . $id,
+            'duree_pret_jours' => 'required|integer|between:1,90',
         ]);
 
         $categorie = Categorie::findOrFail($id);
         $categorie->nom = $request->input('nom');
+        $categorie->duree_pret_jours = $request->input('duree_pret_jours');
         $categorie->save();
 
         return redirect('/categories')->with('successMsg', 'Catégorie modifiée.');
@@ -61,7 +64,7 @@ class CategorieController extends Controller
     {
         $categorie = Categorie::findOrFail($id);
 
-        if (Livre::where('categorie_id', $id)->exists()) {
+        if ($categorie->livres()->exists()) {
             return redirect('/categories')->with('errorMsg', 'Impossible : cette catégorie contient des livres.');
         }
 

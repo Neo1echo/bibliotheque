@@ -1,38 +1,59 @@
 @extends('layouts.app')
 
 @section('contenu')
-    <h1>Liste des sanctions</h1>
-    <a class="btn btn-primary mb-3" href="/sanctions/create">Ajouter</a>
+    <div class="entete">
+        <h1>Sanctions</h1>
+    </div>
+    <p class="aide">Elles sont créées automatiquement après un retard ou une perte.</p>
 
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <tr>
-                <th>ID</th>
-                <th>Adhérent</th>
-                <th>Motif</th>
-                <th>Date de fin</th>
-                <th>Action</th>
-            </tr>
-            @forelse($sanctions as $sanction)
+    <div class="tableau">
+        <table>
+            <thead>
                 <tr>
-                    <td>{{ $sanction->id }}</td>
-                    <td>{{ $sanction->adherent->nom }} {{ $sanction->adherent->prenom }}</td>
+                    <th>Adhérent</th>
+                    <th>Type</th>
+                    <th>Motif</th>
+                    <th>Livre</th>
+                    <th>Début</th>
+                    <th>Fin</th>
+                    <th>État</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($sanctions as $sanction)
+                <tr>
+                    <td>{{ $sanction->adherent->nomComplet() }}</td>
+                    <td>{{ ucfirst($sanction->type) }}</td>
                     <td>{{ $sanction->motif }}</td>
-                    <td>{{ $sanction->date_fin }}</td>
-                    <td class="text-nowrap">
-                        <a class="btn btn-success btn-sm" href="/sanctions/{{ $sanction->id }}/edit">Modifier</a>
-                        <form class="d-inline" method="POST" action="/sanctions/{{ $sanction->id }}" onsubmit="return confirm('Voulez-vous vraiment supprimer ?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                        </form>
+                    <td>{{ $sanction->emprunt->exemplaire->livre->titre }}</td>
+                    <td>{{ $sanction->date_debut->format('d/m/Y') }}</td>
+                    <td>{{ $sanction->date_fin ? $sanction->date_fin->format('d/m/Y') : '—' }}</td>
+                    <td>
+                        @if($sanction->levee)
+                            Levée le {{ $sanction->date_levee->format('d/m/Y') }} : {{ $sanction->motif_levee }}
+                        @elseif($sanction->type === 'avertissement')
+                            Enregistré
+                        @elseif($sanction->date_fin && $sanction->date_fin < today())
+                            Terminée
+                        @else
+                            En cours
+                        @endif
+                    </td>
+                    <td>
+                        <div class="actions">
+                            @if(! $sanction->levee)
+                                <a class="bouton bouton-secondaire bouton-petit" href="/sanctions/{{ $sanction->id }}/edit">Lever</a>
+                            @endif
+                        </div>
                     </td>
                 </tr>
-            @empty
+                @empty
                 <tr>
-                    <td colspan="5">Aucune sanction pour le moment.</td>
+                    <td class="vide" colspan="8">Aucune sanction.</td>
                 </tr>
-            @endforelse
+                @endforelse
+            </tbody>
         </table>
     </div>
 @endsection

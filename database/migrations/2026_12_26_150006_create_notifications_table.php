@@ -10,9 +10,11 @@ return new class extends Migration
     {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
+            $table->string('type'); // disponible, retard, exclusion, fin_exclusion, information
+            $table->text('message');
+            $table->boolean('lue')->default(false);
+            $table->timestamp('created_at')->nullable();
             $table->foreignId('adherent_id')->constrained();
-            $table->string('message');
-            $table->timestamps();
         });
     }
 

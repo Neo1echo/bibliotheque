@@ -1,14 +1,18 @@
 @extends('layouts.app')
 
 @section('contenu')
-    <h1>Ajouter un auteur</h1>
+    <div class="entete">
+        <h1>Ajouter un auteur</h1>
+    </div>
 
-    <form class="carte" method="POST" action="/auteurs">
+    <form class="formulaire" method="POST" action="/auteurs">
         @csrf
 
-        <label for="nom">Nom</label>
-        <input class="form-control mb-3" type="text" id="nom" name="nom" value="{{ old('nom') }}" required>
+        <div class="champ">
+            <label for="nom">Nom</label>
+            <input type="text" id="nom" name="nom" value="{{ old('nom') }}" required>
+        </div>
 
-        <button class="btn btn-primary" type="submit">Enregistrer</button>
+        <button class="bouton" type="submit">Enregistrer</button>
     </form>
 @endsection

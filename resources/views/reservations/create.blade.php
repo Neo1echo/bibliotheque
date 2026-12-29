@@ -1,30 +1,34 @@
 @extends('layouts.app')
 
 @section('contenu')
-    <h1>Ajouter une réservation</h1>
+    <div class="entete">
+        <h1>Ajouter une réservation</h1>
+    </div>
+    <p class="aide">Si un exemplaire est disponible, il est mis de côté. Sinon, l'adhérent entre dans la file d'attente.</p>
 
-    <form class="carte" method="POST" action="/reservations">
+    <form class="formulaire" method="POST" action="/reservations">
         @csrf
 
-        <label for="adherent_id">Adhérent</label>
-        <select class="form-control mb-3" id="adherent_id" name="adherent_id" required>
-            <option value="">-- Choisir --</option>
-            @foreach($adherents as $adherent)
-                <option value="{{ $adherent->id }}" {{ old('adherent_id') == $adherent->id ? 'selected' : '' }}>{{ $adherent->nom }} {{ $adherent->prenom }}</option>
-            @endforeach
-        </select>
+        <div class="champ">
+            <label for="adherent_id">Adhérent</label>
+            <select id="adherent_id" name="adherent_id" required>
+                <option value="">-- Choisir un adhérent --</option>
+                @foreach($adherents as $adherent)
+                    <option value="{{ $adherent->id }}" @selected(old('adherent_id') == $adherent->id)>{{ $adherent->nomComplet() }} ({{ $adherent->numero_adherent }})</option>
+                @endforeach
+            </select>
+        </div>
 
-        <label for="livre_id">Livre</label>
-        <select class="form-control mb-3" id="livre_id" name="livre_id" required>
-            <option value="">-- Choisir --</option>
-            @foreach($livres as $livre)
-                <option value="{{ $livre->id }}" {{ old('livre_id') == $livre->id ? 'selected' : '' }}>{{ $livre->titre }}</option>
-            @endforeach
-        </select>
+        <div class="champ">
+            <label for="livre_id">Livre</label>
+            <select id="livre_id" name="livre_id" required>
+                <option value="">-- Choisir un livre --</option>
+                @foreach($livres as $livre)
+                    <option value="{{ $livre->id }}" @selected(old('livre_id') == $livre->id)>{{ $livre->titre }}</option>
+                @endforeach
+            </select>
+        </div>
 
-        <label for="date_reservation">Date de réservation</label>
-        <input class="form-control mb-3" type="date" id="date_reservation" name="date_reservation" value="{{ old('date_reservation') }}" required>
-
-        <button class="btn btn-primary" type="submit">Enregistrer</button>
+        <button class="bouton" type="submit">Enregistrer</button>
     </form>
 @endsection

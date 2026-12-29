@@ -6,23 +6,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('adherents', function (Blueprint $table) {
             $table->id();
-            $table->string('nom');                 
+            $table->string('numero_adherent')->unique();
+            $table->string('nom');
             $table->string('prenom');
-            $table->string('email')->unique();
+            $table->string('email')->nullable()->unique();
+            $table->string('password')->nullable();
+            $table->boolean('doit_changer_mdp')->default(true);
+            $table->string('telephone')->nullable();
+            $table->string('adresse')->nullable();
+            $table->date('date_adhesion');
+            $table->string('statut')->default('actif'); // actif, desactive
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('adherents');

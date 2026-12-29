@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Auteur;
-use App\Models\Livre;
 use Illuminate\Http\Request;
 
 class AuteurController extends Controller
@@ -11,7 +10,7 @@ class AuteurController extends Controller
     // Afficher la liste
     public function index()
     {
-        $auteurs = Auteur::all();
+        $auteurs = Auteur::withCount('livres')->orderBy('nom')->get();
         return view('auteurs.index', compact('auteurs'));
     }
 
@@ -24,9 +23,7 @@ class AuteurController extends Controller
     // Enregistrer
     public function store(Request $request)
     {
-        $request->validate([
-            'nom' => 'required|max:255',
-        ]);
+        $request->validate(['nom' => 'required|max:255']);
 
         $auteur = new Auteur();
         $auteur->nom = $request->input('nom');
@@ -45,9 +42,7 @@ class AuteurController extends Controller
     // Enregistrer la modification
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'nom' => 'required|max:255',
-        ]);
+        $request->validate(['nom' => 'required|max:255']);
 
         $auteur = Auteur::findOrFail($id);
         $auteur->nom = $request->input('nom');
@@ -61,7 +56,7 @@ class AuteurController extends Controller
     {
         $auteur = Auteur::findOrFail($id);
 
-        if (Livre::where('auteur_id', $id)->exists()) {
+        if ($auteur->livres()->exists()) {
             return redirect('/auteurs')->with('errorMsg', 'Impossible : cet auteur a des livres.');
         }
 

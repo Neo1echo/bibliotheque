@@ -1,38 +1,88 @@
 @extends('layouts.app')
 
 @section('contenu')
-    <h1>Liste des réservations</h1>
-    <a class="btn btn-primary mb-3" href="/reservations/create">Ajouter</a>
+    <div class="entete">
+        <h1>Réservations</h1>
+        <a class="bouton" href="/reservations/create">Ajouter</a>
+    </div>
 
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <tr>
-                <th>ID</th>
-                <th>Adhérent</th>
-                <th>Livre</th>
-                <th>Date</th>
-                <th>Action</th>
-            </tr>
-            @forelse($reservations as $reservation)
+    <div class="tableau">
+        <table>
+            <thead>
                 <tr>
-                    <td>{{ $reservation->id }}</td>
-                    <td>{{ $reservation->adherent->nom }} {{ $reservation->adherent->prenom }}</td>
+                    <th>Livre</th>
+                    <th>Adhérent</th>
+                    <th>Réservé le</th>
+                    <th>Statut</th>
+                    <th>Détail</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($actives as $reservation)
+                <tr>
                     <td>{{ $reservation->livre->titre }}</td>
-                    <td>{{ $reservation->date_reservation }}</td>
-                    <td class="text-nowrap">
-                        <a class="btn btn-success btn-sm" href="/reservations/{{ $reservation->id }}/edit">Modifier</a>
-                        <form class="d-inline" method="POST" action="/reservations/{{ $reservation->id }}" onsubmit="return confirm('Voulez-vous vraiment supprimer ?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                        </form>
+                    <td>{{ $reservation->adherent->nomComplet() }}</td>
+                    <td>{{ $reservation->date_reservation->format('d/m/Y') }}</td>
+                    <td>@include('partials.statut', ['statut' => $reservation->statut])</td>
+                    <td>
+                        @if($reservation->statut === 'notifiee')
+                            {{ $reservation->exemplaire->code_barre }}, avant le {{ $reservation->date_limite_retrait->format('d/m/Y H:i') }}
+                        @else
+                            Place {{ $reservation->place() }} dans la file
+                        @endif
+                    </td>
+                    <td>
+                        <div class="actions">
+                            @if($reservation->statut === 'en_attente' && $reservation->place() > 1)
+                                <form method="POST" action="/reservations/{{ $reservation->id }}/monter">
+                                    @csrf
+                                    <button class="bouton bouton-secondaire bouton-petit" type="submit">Monter</button>
+                                </form>
+                            @endif
+                            <form method="POST" action="/reservations/{{ $reservation->id }}/annuler" data-confirmation="Annuler cette réservation ?">
+                                @csrf
+                                <button class="bouton bouton-danger bouton-petit" type="submit">Annuler</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
-            @empty
+                @empty
                 <tr>
-                    <td colspan="5">Aucune réservation pour le moment.</td>
+                    <td class="vide" colspan="6">Aucune réservation active.</td>
                 </tr>
-            @endforelse
+                @endforelse
+            </tbody>
         </table>
     </div>
+
+    <section class="section">
+        <h2>Anciennes réservations</h2>
+        <div class="tableau">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Livre</th>
+                        <th>Adhérent</th>
+                        <th>Réservé le</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($anciennes as $reservation)
+                    <tr>
+                        <td>{{ $reservation->livre->titre }}</td>
+                        <td>{{ $reservation->adherent->nomComplet() }}</td>
+                        <td>{{ $reservation->date_reservation->format('d/m/Y') }}</td>
+                        <td>@include('partials.statut', ['statut' => $reservation->statut])</td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td class="vide" colspan="4">Aucune ancienne réservation.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
 @endsection

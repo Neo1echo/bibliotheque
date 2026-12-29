@@ -42,6 +42,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Les adhérents ont leur propre connexion
+        'adherent' => [
+            'driver' => 'session',
+            'provider' => 'adherents',
+        ],
     ],
 
     /*
@@ -65,6 +71,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'adherents' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Adherent::class,
         ],
 
         // 'users' => [

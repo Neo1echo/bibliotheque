@@ -10,8 +10,11 @@ return new class extends Migration
     {
         Schema::create('livres', function (Blueprint $table) {
             $table->id();
+            $table->string('cote')->unique();
+            $table->string('isbn')->nullable()->unique();
             $table->string('titre');
-            $table->foreignId('auteur_id')->constrained();
+            $table->string('editeur')->nullable();
+            $table->integer('annee')->nullable();
             $table->foreignId('categorie_id')->constrained();
             $table->timestamps();
         });

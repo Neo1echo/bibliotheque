@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Les tâches automatiques. Pour les lancer : php artisan schedule:work
+Schedule::command('bibliotheque:retards')->dailyAt('00:30');
+Schedule::command('bibliotheque:reservations')->hourly();
+Schedule::command('bibliotheque:sauvegarder')->dailyAt('02:00');

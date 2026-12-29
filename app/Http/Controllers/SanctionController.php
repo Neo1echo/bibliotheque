@@ -2,76 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Adherent;
+use App\Models\JournalActivite;
 use App\Models\Sanction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
+// Les sanctions sont créées automatiquement (retard ou perte). Ici on les consulte et on les lève.
 class SanctionController extends Controller
 {
     // Afficher la liste
     public function index()
     {
-        $sanctions = Sanction::all();
+        $sanctions = Sanction::with('adherent', 'emprunt.exemplaire.livre')->latest()->get();
         return view('sanctions.index', compact('sanctions'));
     }
 
-    // Ouvrir le formulaire vide
-    public function create()
-    {
-        $adherents = Adherent::all();
-        return view('sanctions.create', compact('adherents'));
-    }
-
-    // Enregistrer
-    public function store(Request $request)
-    {
-        $request->validate([
-            'adherent_id' => 'required|exists:adherents,id',
-            'motif' => 'required|max:255',
-            'date_fin' => 'required|date',
-        ]);
-
-        $sanction = new Sanction();
-        $sanction->adherent_id = $request->input('adherent_id');
-        $sanction->motif = $request->input('motif');
-        $sanction->date_fin = $request->input('date_fin');
-        $sanction->save();
-
-        return redirect('/sanctions')->with('successMsg', 'Sanction ajoutée.');
-    }
-
-    // Ouvrir le formulaire rempli
+    // Ouvrir le formulaire de levée
     public function edit($id)
     {
         $sanction = Sanction::findOrFail($id);
-        $adherents = Adherent::all();
-        return view('sanctions.edit', compact('sanction', 'adherents'));
+        return view('sanctions.edit', compact('sanction'));
     }
 
-    // Enregistrer la modification
-    public function update(Request $request, $id)
+    // Lever la sanction : le motif est obligatoire (RM13)
+    public function lever(Request $request, $id)
     {
-        $request->validate([
-            'adherent_id' => 'required|exists:adherents,id',
-            'motif' => 'required|max:255',
-            'date_fin' => 'required|date',
-        ]);
+        $request->validate(['motif_levee' => 'required|max:255']);
 
         $sanction = Sanction::findOrFail($id);
-        $sanction->adherent_id = $request->input('adherent_id');
-        $sanction->motif = $request->input('motif');
-        $sanction->date_fin = $request->input('date_fin');
+
+        if ($sanction->levee) {
+            return redirect('/sanctions')->with('errorMsg', 'Cette sanction est déjà levée.');
+        }
+
+        $sanction->levee = true;
+        $sanction->date_levee = now();
+        $sanction->motif_levee = $request->input('motif_levee');
+        $sanction->levee_par = Auth::id();
         $sanction->save();
 
-        return redirect('/sanctions')->with('successMsg', 'Sanction modifiée.');
-    }
+        JournalActivite::noter('levee_sanction', 'sanctions', $id, $sanction->motif_levee);
 
-    // Supprimer
-    public function destroy($id)
-    {
-        $sanction = Sanction::findOrFail($id);
-        $sanction->delete();
-
-        return redirect('/sanctions')->with('successMsg', 'Sanction supprimée.');
+        return redirect('/sanctions')->with('successMsg', 'Sanction levée.');
     }
 }
